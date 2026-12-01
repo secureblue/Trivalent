@@ -45,18 +45,6 @@ index 29a9515238937..420799f254862 100644
  #endif
  }
  
-diff --git a/chrome/common/channel_info_posix.cc b/chrome/common/channel_info_posix.cc
-index eb94a11e5c932..25c4e240eb919 100644
---- a/chrome/common/channel_info_posix.cc
-+++ b/chrome/common/channel_info_posix.cc
-@@ -122,6 +122,7 @@ std::string GetChannelSuffixForExtraFlagsEnvVarName() {
- 
- #if BUILDFLAG(IS_LINUX)
- std::string GetDesktopName(base::Environment* env) {
-+  return "trivalent.desktop";
- #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
-   // Google Chrome packaged as a snap is a special case: the application name
-   // is always "google-chrome", regardless of the channel (channels are built
 diff --git a/media/audio/pulse/pulse_util.cc b/media/audio/pulse/pulse_util.cc
 index a08e42a464..9453bbeefe 100644
 --- a/media/audio/pulse/pulse_util.cc
@@ -107,3 +95,33 @@ index e48fbf2976..1166cf83be 100644
  #endif
 
    std::string_view suffix;
+diff --git a/base/version_info/nix/version_extra_utils.cc b/base/version_info/nix/version_extra_utils.cc
+index bbdbe3a74c..c435152998 100644
+--- a/base/version_info/nix/version_extra_utils.cc
++++ b/base/version_info/nix/version_extra_utils.cc
+@@ -40,7 +40,7 @@ std::string GetAppName(base::Environment& env) {
+ #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
+   static constexpr std::string_view kAppName = "com.google.Chrome";
+ #else
+-  static constexpr std::string_view kAppName = "org.chromium.Chromium";
++  static constexpr std::string_view kAppName = "dev.secureblue.Trivalent";
+ #endif
+
+   std::string_view suffix;
+@@ -65,7 +65,7 @@ std::string GetSessionNamePrefix(base::Environment& env) {
+ #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
+   static constexpr std::string_view kSessionNamePrefix = "chrome";
+ #else
+-  static constexpr std::string_view kSessionNamePrefix = "chromium";
++  static constexpr std::string_view kSessionNamePrefix = "trivalent";
+ #endif
+
+   std::string_view suffix;
+@@ -87,6 +87,7 @@ std::string GetSessionNamePrefix(base::Environment& env) {
+ }
+
+ std::string GetDesktopName(base::Environment& env) {
++  return "trivalent.desktop";
+ #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
+   // Google Chrome packaged as a snap is a special case: the application name
+   // is always "google-chrome", regardless of the channel (channels are built
