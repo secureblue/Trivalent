@@ -104,7 +104,7 @@ index aae688f787..1ab79f7b31 100644
 +      Network Service Sandbox
 +    </message>
 +    <message name="IDS_NETWORK_SERVICE_SANDBOX_DESCRIPTION" desc="Trivalent String.">
-+      Disabling may fix issues with data persistence but will reduce security slightly, requires a restart to apply
++      Enabling improves security slightly but may cause issues with data persistence. Requires a restart to apply.
 +    </message>
 +    <message name="IDS_DISABLE_EXTENSIONS_LABEL" desc="Trivalent String.">
 +     Block Extensions
