@@ -37,6 +37,13 @@ gen_tunable(trivalent_exec_flatpaks, true)
 ## </desc>
 gen_tunable(trivalent_drm, true)
 
+## <desc>
+## <p>
+## Allow Trivalent to access serial devices
+## </p>
+## </desc>
+gen_tunable(trivalent_rw_serial_dev, false)
+
 attribute_role trivalent_roles;
 
 attribute trivalent_domain;
@@ -173,6 +180,11 @@ tunable_policy(`trivalent_exec_flatpaks', `
 
 tunable_policy(`trivalent_drm', `
 	mmap_exec_files_pattern(trivalent_domain, trivalent_home_t, trivalent_home_cdm_lib_t)
+')
+
+tunable_policy(`trivalent_rw_serial_dev', `
+	term_use_unallocated_ttys(trivalent_domain)
+	term_use_usb_ttys(trivalent_domain)
 ')
 
 # allow trivalent to own its mpris daemon
