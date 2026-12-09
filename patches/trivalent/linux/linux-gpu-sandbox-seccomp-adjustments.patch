@@ -67,10 +67,10 @@ index c4e4614eb8..8b2bf9aadf 100644
        return GpuProcessPolicy::EvaluateSyscall(sysno);
    }
 diff --git a/sandbox/policy/linux/bpf_gpu_policy_linux.cc b/sandbox/policy/linux/bpf_gpu_policy_linux.cc
-index 74333b96d1..62500d3eb1 100644
+index 6e37286d75..2eba5aeb63 100644
 --- a/sandbox/policy/linux/bpf_gpu_policy_linux.cc
 +++ b/sandbox/policy/linux/bpf_gpu_policy_linux.cc
-@@ -52,22 +52,7 @@ ResultExpr GpuProcessPolicy::EvaluateSyscall(int sysno) const {
+@@ -54,22 +54,7 @@ ResultExpr GpuProcessPolicy::EvaluateSyscall(int sysno) const {
        return Error(ENOSYS);
  #if !BUILDFLAG(IS_CHROMEOS)
      case __NR_fallocate:
@@ -93,7 +93,7 @@ index 74333b96d1..62500d3eb1 100644
      case __NR_fdatasync:
      case __NR_ftruncate:
  #if defined(__i386__) || defined(__arm__) || \
-@@ -80,38 +65,18 @@ ResultExpr GpuProcessPolicy::EvaluateSyscall(int sysno) const {
+@@ -82,29 +67,13 @@ ResultExpr GpuProcessPolicy::EvaluateSyscall(int sysno) const {
      case __NR_getdents64:
      case __NR_ioctl:
        return Allow();
@@ -123,6 +123,8 @@ index 74333b96d1..62500d3eb1 100644
        return Allow();
      case __NR_sched_setaffinity:
        return RestrictSchedTarget(GetPolicyPid(), sysno);
+@@ -121,10 +90,6 @@ ResultExpr GpuProcessPolicy::EvaluateSyscall(int sysno) const {
+     }
      case __NR_prlimit64:
        return RestrictPrlimit64(GetPolicyPid());
 -    case __NR_memfd_create:
