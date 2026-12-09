@@ -55,22 +55,21 @@ index 62ecdd2164..5f44680378 100644
      <cr-link-row id="importDataDialogTrigger" label="$i18n{importTitle}"
          @click="${this.onImportDataClick_}">
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 8b71e2d226..b24a4ae855 100644
+index 8b71e2d226..f413d97425 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -400,10 +400,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -400,9 +400,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    html_source->AddBoolean("isOSSettings", false);
  #endif  // BUILDFLAG(IS_CHROMEOS)
 
 -  bool show_privacy_guide =
 -      base::FeatureList::IsEnabled(features::kPrivacyGuideForceAvailable) ||
 -      (!ShouldDisplayManagedUi(profile) && !profile->IsChild());
--  html_source->AddBoolean("showPrivacyGuide", show_privacy_guide);
 +  bool show_privacy_guide = false;
+   html_source->AddBoolean("showPrivacyGuide", show_privacy_guide);
 
    html_source->AddBoolean("enableHandTrackingContentSetting",
- #if BUILDFLAG(ENABLE_VR)
-@@ -665,15 +662,13 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -665,15 +663,13 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
                kContextualTasksContextSmartTabSharingDefaultOnAvailability);
    html_source->AddBoolean("enableAiModeSearchSetting", enable_ai_mode_search);
 
@@ -84,11 +83,11 @@ index 8b71e2d226..b24a4ae855 100644
    for (auto [name, visible] : optimization_guide_features) {
 -    html_source->AddBoolean(name, visible || show_ai_settings_for_testing);
 -    show_ai_features_section |= visible;
-+    html_source->AddBoolean(name, false);
++    html_source->AddBoolean(name, show_ai_settings_for_testing);
    }
 
  #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
-@@ -689,9 +684,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -689,9 +685,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    // Within the AI subpage are separate sections for Glic, for GEIC, and for all
    // other AI features. The visibility of these is separately controlled, but
    // we want to show the subpage if any of them are enabled.
