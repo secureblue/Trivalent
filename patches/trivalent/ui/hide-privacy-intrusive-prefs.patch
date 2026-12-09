@@ -98,3 +98,4 @@ index 8b71e2d226..b24a4ae855 100644
 +  html_source->AddBoolean("showAiPage", false);
    html_source->AddBoolean("showAiPageAiFeatureSection",
                            show_ai_features_section);
+ 
