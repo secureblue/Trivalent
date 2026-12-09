@@ -38,18 +38,20 @@ index 5e195f1570..f9fef5d943 100644
 +</if>
  <!--_html_template_end_-->`;
  }
-diff --git a/chrome/browser/resources/settings/languages_page/translate_page.html.ts b/chrome/browser/resources/settings/languages_page/translate_page.html.ts
-index 91468ce447..adb308e799 100644
+diff --git a/chrome/browser/resources/settings/languages_page/translate_page.html.ts b/chrome/browser/resources/
+settings/languages_page/translate_page.html.ts
+index 91468ce447..3950fbc3c7 100644
 --- a/chrome/browser/resources/settings/languages_page/translate_page.html.ts
 +++ b/chrome/browser/resources/settings/languages_page/translate_page.html.ts
-@@ -10,6 +10,7 @@ export function getHtml(this: SettingsTranslatePageElement) {
+@@ -8,7 +8,7 @@ import type {SettingsTranslatePageElement} from './translate_page.js';
+
+ export function getHtml(this: SettingsTranslatePageElement) {
    return html`<!--_html_template_start_-->
- <settings-section page-title="$i18n{translatePageTitle}">
+-<settings-section page-title="$i18n{translatePageTitle}">
++<settings-section page-title="$i18n{translatePageTitle}" style="display:none">
    <settings-toggle-button id="offerTranslateOtherLanguages"
-+      style="display:none"
        pref-key="translate.enabled" label="$i18n{offerToEnableTranslate}"
        sub-label="$i18n{offerToEnableTranslateSublabel}"
-       @settings-boolean-control-change="${
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page_index.html b/chrome/browser/resources/settings/privacy_page/privacy_page_index.html
 index 65a6fefdf8..210be7d479 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page_index.html
