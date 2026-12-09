@@ -8,10 +8,10 @@ Subject: [PATCH] disable fetching optimization hints by default
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/components/optimization_guide/core/optimization_guide_features.cc b/components/optimization_guide/core/optimization_guide_features.cc
-index 3638b166bd62a..f1d716e50834d 100644
+index 74fa7a935fd9d..ed8a266a7e98f 100644
 --- a/components/optimization_guide/core/optimization_guide_features.cc
 +++ b/components/optimization_guide/core/optimization_guide_features.cc
-@@ -57,7 +57,7 @@ constexpr auto enabled_by_default_mobile_only =
+@@ -47,7 +47,7 @@ constexpr auto enabled_by_default_mobile_only =
  
  // Enables the syncing of the Optimization Hints component, which provides
  // hints for what optimizations can be applied on a page load.
