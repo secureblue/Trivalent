@@ -648,7 +648,7 @@ index ef6d399..ff7aef8 100644
 +        "&googleweb",
          "&google",
          "&yahoo_jp",
-         "&bing",
+         "&perplexity",
 @@ -750,6 +875,8 @@
      },
      "KE": {
