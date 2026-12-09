@@ -98,18 +98,18 @@ index cf9a23f5e9..335527ece2 100644
  <!--_html_template_end_-->`;
  }
 diff --git a/chrome/browser/resources/settings/privacy_page/security/security_page.ts b/chrome/browser/resources/settings/privacy_page/security/security_page.ts
-index f0ca661a05..dc46797316 100644
+index d1475324a5..7512678669 100644
 --- a/chrome/browser/resources/settings/privacy_page/security/security_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/security/security_page.ts
-@@ -17,6 +17,7 @@ import '../../settings_page/settings_subpage.js';
- import '../../settings_shared.css.js';
+@@ -14,6 +14,7 @@ import '../../icons.html.js';
+ import '../../settings_page/settings_subpage.js';
  import '../../simple_confirmation_dialog.js';
  import './secure_dns.js';
 +import '../../controls/settings_dropdown_menu.js';
 
- import {PrefsMixin} from '/shared/settings/prefs/prefs_mixin.js';
- import {CrSettingsPrefs} from '/shared/settings/prefs/prefs_types.js';
-@@ -32,6 +33,7 @@ import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bu
+ import {PrefService} from '/shared/settings/prefs2/pref_service.js';
+ import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js';
+@@ -30,6 +31,7 @@ import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  import type {SettingsCollapseRadioButtonElement} from '../../controls/collapse_radio_button.js';
  import type {SettingsRadioGroupElement} from '../../controls/settings_radio_group.js';
  import type {SettingsToggleButtonElement} from '../../controls/settings_toggle_button.js';
@@ -117,20 +117,20 @@ index f0ca661a05..dc46797316 100644
  import {loadTimeData} from '../../i18n_setup.js';
  import type {MetricsBrowserProxy} from '../../metrics_browser_proxy.js';
  import {MetricsBrowserProxyImpl, PrivacyElementInteractions, SafeBrowsingInteractions} from '../../metrics_browser_proxy.js';
-@@ -130,6 +132,9 @@ export class SettingsSecurityPageElement extends
+@@ -128,6 +130,9 @@ export class SettingsSecurityPageElement extends
        hideExtendedReportingRadioButton_: {type: Boolean},
        showDisableSafebrowsingDialog_: {type: Boolean},
- 
+
 +      incognitoLaunchModePref_: {type: Object},
 +      webrtcHandlingPolicyOptions_: {type: Array},
 +
        /**
         * A timestamp that records the last time the user visited this page or
         * returned to it.
-@@ -155,6 +160,17 @@ export class SettingsSecurityPageElement extends
+@@ -153,6 +158,17 @@ export class SettingsSecurityPageElement extends
      };
    }
- 
+
 +  protected accessor incognitoLaunchModePref_:
 +      chrome.settingsPrivate.PrefObject<boolean>|undefined;
 +  protected accessor webrtcHandlingPolicyOptions_: DropdownMenuOptionList = [
@@ -144,8 +144,8 @@ index f0ca661a05..dc46797316 100644
 +
    protected accessor showSecureDnsSetting_: boolean =
        loadTimeData.getBoolean('showSecureDnsSetting');
- 
-@@ -205,6 +221,7 @@ export class SettingsSecurityPageElement extends
+
+@@ -203,6 +219,7 @@ export class SettingsSecurityPageElement extends
        'generated.safe_browsing': 'safeBrowsingPref_',
        'generated.https_first_mode_enabled': 'httpsFirstModePref_',
        'generated.password_leak_detection': 'passwordLeakDetectionPref_',
@@ -153,17 +153,6 @@ index f0ca661a05..dc46797316 100644
        'profile.password_manager_leak_detection':
            'passwordManagerLeakDetectionPref_',
      });
-@@ -267,10 +283,6 @@ export class SettingsSecurityPageElement extends
-       }
-     });
-
--    this.registerHelpBubble(
--        'kEnhancedProtectionSettingElementId',
--        this.$.safeBrowsingEnhanced.getBubbleAnchor(), {paddingTop: 10});
--
-     // Initialize the last focus time on page load.
-     this.lastFocusTime_ = HatsBrowserProxyImpl.getInstance().now();
- 
 diff --git a/components/security_interstitials/core/browser/resources/interstitial_large.js b/components/security_interstitials/core/browser/resources/interstitial_large.js
 index 5f4217446a..8dc0759c9b 100644
 --- a/components/security_interstitials/core/browser/resources/interstitial_large.js
