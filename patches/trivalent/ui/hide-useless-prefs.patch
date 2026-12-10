@@ -92,16 +92,18 @@ index 2f5ab2a886..2ccdf436c8 100644
 +</if>
  <!--_html_template_end_-->`;
  }
-diff --git a/components/content_settings/core/common/features.cc b/components/content_settings/core/common/features.cc
-index 0f39811e1a..c40b2e7435 100644
---- a/components/content_settings/core/common/features.cc
-+++ b/components/content_settings/core/common/features.cc
-@@ -51,7 +51,7 @@ BASE_FEATURE(kLeftHandSideSensorActivityIndicators,
-              base::FEATURE_DISABLED_BY_DEFAULT);
+diff --git a/chrome/browser/ui/webui/settings/security_settings_provider.cc b/chrome/browser/ui/webui/settings/security_settings_provider.cc
+index 8e35b19caa..d9f1888e5b 100644
+--- a/chrome/browser/ui/webui/settings/security_settings_provider.cc
++++ b/chrome/browser/ui/webui/settings/security_settings_provider.cc
+@@ -32,9 +32,7 @@ void AddSecurityData(content::WebUIDataSource* html_source) {
+           safe_browsing::kHashPrefixRealTimeLookupsSamplePing));
 
- BASE_FEATURE(kBlockV8OptimizerOnUnfamiliarSites,
--             base::FEATURE_ENABLED_BY_DEFAULT);
-+             base::FEATURE_DISABLED_BY_DEFAULT);
+   html_source->AddBoolean(
+-      "enableBlockV8OptimizerOnUnfamiliarSites",
+-      base::FeatureList::IsEnabled(
+-          content_settings::features::kBlockV8OptimizerOnUnfamiliarSites));
++      "enableBlockV8OptimizerOnUnfamiliarSites", false);
+ }
 
- }  // namespace features
- }  // namespace content_settings
+ }  // namespace settings
