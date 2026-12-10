@@ -11,10 +11,23 @@ distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, e
 See the License for the specific language governing permissions and limitations under the License.
 ---
 diff --git a/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc b/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc
-index 88e6b30e29..99ea7cc399 100644
+index 95b6b185ea..acbe469d06 100644
 --- a/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc
 +++ b/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc
-@@ -324,6 +324,9 @@ ResultExpr RestrictFcntlCommands() {
+@@ -306,8 +306,11 @@ ResultExpr RestrictMmapFlagsNoWX() {
+       AllOf((prot & PROT_EXEC) == 0,
+             (flags & MAP_ANONYMOUS) == MAP_ANONYMOUS);
+ 
++  // Allow MAP_DROPPABLE flag used by getrandom_vsdo called by libgallium
++  // on Tumbleweed in GPU process.
++  // See GitHub issue secureblue/Trivalent#1005.
+   return If(AllOf(is_anon_mapping_nx,
+-          (flags & ~(MAP_ANONYMOUS | kAllowedMask)) == 0), Allow())
++          (flags & ~(MAP_ANONYMOUS | MAP_DROPPABLE | kAllowedMask)) == 0), Allow())
+       .ElseIf(AllOf(is_mapping_w_x, (flags & ~kAllowedMask) == 0), Allow())
+       .Else(CrashSIGSYS());
+ }
+@@ -380,6 +383,9 @@ ResultExpr RestrictFcntlCommands() {
                F_SETLKW,
                F_GETLK,
                F_DUPFD,
@@ -38,7 +51,7 @@ index 1ea2f0f6be..b70fa8041b 100644
      case __NR_readlink:
      case __NR_stat:
 diff --git a/sandbox/policy/linux/bpf_cros_nvidia_gpu_policy_linux.cc b/sandbox/policy/linux/bpf_cros_nvidia_gpu_policy_linux.cc
-index c4e4614eb8..8b2bf9aadf 100644
+index c4e4614eb8..bdd843b9b0 100644
 --- a/sandbox/policy/linux/bpf_cros_nvidia_gpu_policy_linux.cc
 +++ b/sandbox/policy/linux/bpf_cros_nvidia_gpu_policy_linux.cc
 @@ -3,6 +3,8 @@
@@ -135,10 +148,10 @@ index 6e37286d75..2eba5aeb63 100644
        break;
    }
 diff --git a/sandbox/policy/linux/sandbox_seccomp_bpf_linux.cc b/sandbox/policy/linux/sandbox_seccomp_bpf_linux.cc
-index 73bf31cb28..b198172a9d 100644
+index 50b2478e6c..d28271755e 100644
 --- a/sandbox/policy/linux/sandbox_seccomp_bpf_linux.cc
 +++ b/sandbox/policy/linux/sandbox_seccomp_bpf_linux.cc
-@@ -121,7 +121,7 @@ inline bool IsArchitectureArm() {
+@@ -124,7 +124,7 @@ inline bool IsArchitectureArm() {
  std::unique_ptr<BPFBasePolicy> GetGpuProcessSandbox(
      const SandboxSeccompBPF::Options& options,
      MremapPolicy mremap_policy) {
