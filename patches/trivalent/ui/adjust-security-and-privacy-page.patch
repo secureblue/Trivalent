@@ -10,52 +10,52 @@ Unless required by applicable law or agreed to in writing, software distributed 
 distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and limitations under the License.
 ---
-diff --git a/chrome/browser/resources/settings/privacy_page/security/security_page.html b/chrome/browser/resources/settings/privacy_page/security/security_page.html
-index 2918ece84f..49cfa2112d 100644
---- a/chrome/browser/resources/settings/privacy_page/security/security_page.html
-+++ b/chrome/browser/resources/settings/privacy_page/security/security_page.html
-@@ -3,10 +3,15 @@ import {SafeBrowsingSetting} from './safe_browsing_types.js';
- import {HttpsFirstModeSetting} from './security_page.js';
- #html_wrapper_imports_end -->
- 
--  <settings-subpage page-title="$i18n{securityPageTitle}"
-+  <style>
-+    #webrtcLabel {
-+      flex: 1;
-+    }
-+  </style>
-+  <settings-subpage page-title="$i18n{privacyPageTitle}"
-       learn-more-url="$i18n{safeBrowsingHelpCenterURL}"
-       route-path="${this.routePath}">
--    <div id="safeBrowsingSection">
-+    <div id="safeBrowsingSection" hidden>
-       <h2 class="cr-title-text">$i18n{safeBrowsingSectionLabel}</h2>
-       <settings-radio-group id="safeBrowsingRadioGroup" no-set-pref
-           pref-key="generated.safe_browsing"
-@@ -160,9 +165,9 @@ import {HttpsFirstModeSetting} from './security_page.js';
-       </div>
-     ` : ''}
-     <div class="cr-row first">
--      <h2 class="cr-title-text">$i18n{advancedPageTitle}</h2>
-+      <h2 class="cr-title-text">$i18n{securityPageTitle}</h2>
+diff --git a/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts b/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
+index cf9a23f5e9..2605ae9fd9 100644
+--- a/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
++++ b/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
+@@ -10,10 +10,15 @@ import type {SettingsSecurityPageElement} from './security_page.js';
+
+ export function getHtml(this: SettingsSecurityPageElement) {
+   return html`<!--_html_template_start_-->
+-<settings-subpage page-title="$i18n{securityPageTitle}"
++<style>
++  #webrtcLabel {
++    flex: 1;
++  }
++</style>
++<settings-subpage page-title="$i18n{privacyPageTitle}"
+     learn-more-url="$i18n{safeBrowsingHelpCenterURL}"
+     route-path="${this.routePath}">
+-  <div id="safeBrowsingSection">
++  <div id="safeBrowsingSection" hidden>
+     <h2 class="cr-title-text">$i18n{safeBrowsingSectionLabel}</h2>
+     <settings-radio-group id="safeBrowsingRadioGroup" no-set-pref
+         pref-key="generated.safe_browsing"
+@@ -164,9 +169,10 @@ export function getHtml(this: SettingsSecurityPageElement) {
      </div>
--    <settings-toggle-button id="passwordsLeakToggle"
-+    <settings-toggle-button id="passwordsLeakToggle" hidden
-         label="$i18n{passwordsLeakDetectionLabel}"
-         pref-key="generated.password_leak_detection"
-         sub-label="${this.getPasswordsLeakToggleSubLabel_()}">
-@@ -292,6 +300,7 @@
-         on-click="onManageCertificatesClick_" external>
-     </cr-link-row>
+   ` : ''}
+   <div class="cr-row first">
+-    <h2 class="cr-title-text">$i18n{advancedPageTitle}</h2>
++    <h2 class="cr-title-text">$i18n{securityPageTitle}</h2>
+   </div>
+   <settings-toggle-button id="passwordsLeakToggle"
++      hidden
+       label="$i18n{passwordsLeakDetectionLabel}"
+       pref-key="generated.password_leak_detection"
+       sub-label="${this.getPasswordsLeakToggleSubLabel_()}">
+@@ -216,6 +222,7 @@ export function getHtml(this: SettingsSecurityPageElement) {
+       @click="${this.onManageCertificatesClick_}" external>
+   </cr-link-row>
 
 +<if expr="not is_linux and is_linux">
-     <cr-link-row id="advancedProtectionProgramLink" class="hr"
-         label="$i18n{advancedProtectionProgramTitle}"
-         sub-label="$i18n{advancedProtectionProgramDesc}"
-@@ -227,4 +237,47 @@ import {HttpsFirstModeSetting} from './security_page.js';
-           @close="${this.onDisableSafebrowsingDialogClose_}">
-       </settings-simple-confirmation-dialog>
-     ` : ''}
+   <cr-link-row id="advancedProtectionProgramLink" class="hr"
+       label="$i18n{advancedProtectionProgramTitle}"
+       sub-label="$i18n{advancedProtectionProgramDesc}"
+@@ -229,6 +236,49 @@ export function getHtml(this: SettingsSecurityPageElement) {
+         @close="${this.onDisableSafebrowsingDialogClose_}">
+     </settings-simple-confirmation-dialog>
+   ` : ''}
 +</if>
 +    <div id="hardeningSection">
 +      <div class="cr-row first"><h2 class="cr-title-text">Hardening</h2></div>
@@ -99,20 +99,22 @@ index 2918ece84f..49cfa2112d 100644
 +        sub-label="$i18n{disableExtensionsDesc}">
 +      </settings-toggle-button>
 +    </div>
-   </settings-subpage>
+ </settings-subpage>
+ <!--_html_template_end_-->`;
+ }
 diff --git a/chrome/browser/resources/settings/privacy_page/security/security_page.ts b/chrome/browser/resources/settings/privacy_page/security/security_page.ts
-index f0ca661a05..dc46797316 100644
+index d1475324a5..7512678669 100644
 --- a/chrome/browser/resources/settings/privacy_page/security/security_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/security/security_page.ts
-@@ -17,6 +17,7 @@ import '../../settings_page/settings_subpage.js';
- import '../../settings_shared.css.js';
+@@ -14,6 +14,7 @@ import '../../icons.html.js';
+ import '../../settings_page/settings_subpage.js';
  import '../../simple_confirmation_dialog.js';
  import './secure_dns.js';
 +import '../../controls/settings_dropdown_menu.js';
 
- import {PrefsMixin} from '/shared/settings/prefs/prefs_mixin.js';
- import {CrSettingsPrefs} from '/shared/settings/prefs/prefs_types.js';
-@@ -32,6 +33,7 @@ import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bu
+ import {PrefService} from '/shared/settings/prefs2/pref_service.js';
+ import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js';
+@@ -30,6 +31,7 @@ import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  import type {SettingsCollapseRadioButtonElement} from '../../controls/collapse_radio_button.js';
  import type {SettingsRadioGroupElement} from '../../controls/settings_radio_group.js';
  import type {SettingsToggleButtonElement} from '../../controls/settings_toggle_button.js';
@@ -120,20 +122,20 @@ index f0ca661a05..dc46797316 100644
  import {loadTimeData} from '../../i18n_setup.js';
  import type {MetricsBrowserProxy} from '../../metrics_browser_proxy.js';
  import {MetricsBrowserProxyImpl, PrivacyElementInteractions, SafeBrowsingInteractions} from '../../metrics_browser_proxy.js';
-@@ -130,6 +132,9 @@ export class SettingsSecurityPageElement extends
+@@ -128,6 +130,9 @@ export class SettingsSecurityPageElement extends
        hideExtendedReportingRadioButton_: {type: Boolean},
        showDisableSafebrowsingDialog_: {type: Boolean},
- 
+
 +      incognitoLaunchModePref_: {type: Object},
 +      webrtcHandlingPolicyOptions_: {type: Array},
 +
        /**
         * A timestamp that records the last time the user visited this page or
         * returned to it.
-@@ -155,6 +160,17 @@ export class SettingsSecurityPageElement extends
+@@ -153,6 +158,17 @@ export class SettingsSecurityPageElement extends
      };
    }
- 
+
 +  protected accessor incognitoLaunchModePref_:
 +      chrome.settingsPrivate.PrefObject<boolean>|undefined;
 +  protected accessor webrtcHandlingPolicyOptions_: DropdownMenuOptionList = [
@@ -147,8 +149,8 @@ index f0ca661a05..dc46797316 100644
 +
    protected accessor showSecureDnsSetting_: boolean =
        loadTimeData.getBoolean('showSecureDnsSetting');
- 
-@@ -205,6 +221,7 @@ export class SettingsSecurityPageElement extends
+
+@@ -203,6 +219,7 @@ export class SettingsSecurityPageElement extends
        'generated.safe_browsing': 'safeBrowsingPref_',
        'generated.https_first_mode_enabled': 'httpsFirstModePref_',
        'generated.password_leak_detection': 'passwordLeakDetectionPref_',
@@ -156,17 +158,6 @@ index f0ca661a05..dc46797316 100644
        'profile.password_manager_leak_detection':
            'passwordManagerLeakDetectionPref_',
      });
-@@ -267,10 +283,6 @@ export class SettingsSecurityPageElement extends
-       }
-     });
-
--    this.registerHelpBubble(
--        'kEnhancedProtectionSettingElementId',
--        this.$.safeBrowsingEnhanced.getBubbleAnchor(), {paddingTop: 10});
--
-     // Initialize the last focus time on page load.
-     this.lastFocusTime_ = HatsBrowserProxyImpl.getInstance().now();
- 
 diff --git a/components/security_interstitials/core/browser/resources/interstitial_large.js b/components/security_interstitials/core/browser/resources/interstitial_large.js
 index 5f4217446a..8dc0759c9b 100644
 --- a/components/security_interstitials/core/browser/resources/interstitial_large.js

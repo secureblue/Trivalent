@@ -8,10 +8,10 @@ Subject: [PATCH] enable split cache by default
  1 file changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/net/base/features.cc b/net/base/features.cc
-index 7ea61dc9a5f3f..29d9f71710bca 100644
+index 8a0219c435698..5b781e2d57f20 100644
 --- a/net/base/features.cc
 +++ b/net/base/features.cc
-@@ -214,13 +214,13 @@ const base::FeatureParam<base::TimeDelta>
+@@ -225,13 +225,13 @@ const base::FeatureParam<base::TimeDelta>
          "EffectiveConnectionTypeRecomputationInterval", base::Seconds(10)};
  
  BASE_FEATURE(kSplitCacheByIncludeCredentials,

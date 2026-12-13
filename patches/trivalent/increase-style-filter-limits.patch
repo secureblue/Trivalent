@@ -33,24 +33,25 @@ index 1af61d6b21..b42ee2be9d 100644
  
  // An index of style rules optimized for lookup. It's primarily a list of
 diff --git a/components/subresource_filter/core/common/style_rule_indexer.cc b/components/subresource_filter/core/common/style_rule_indexer.cc
-index 6313910d5c..2b77bfee66 100644
+index 97f34c86e1..13cddb4e5f 100644
 --- a/components/subresource_filter/core/common/style_rule_indexer.cc
 +++ b/components/subresource_filter/core/common/style_rule_indexer.cc
-@@ -23,13 +23,13 @@ flatbuffers::Offset<
+@@ -23,14 +23,14 @@ flatbuffers::Offset<
      flatbuffers::Vector<flatbuffers::Offset<flat::NameToSelectors>>>
  BuildNameToRules(
      flatbuffers::FlatBufferBuilder& builder,
 -    const std::map<std::string, std::vector<uint16_t>>& rules_map) {
 +    const std::map<std::string, std::vector<uint32_t>>& rules_map) {
    std::vector<flatbuffers::Offset<flat::NameToSelectors>> offsets;
- 
+   offsets.reserve(rules_map.size());
+
    for (const auto& [name, indices] : rules_map) {
      auto name_offset = builder.CreateSharedString(name);
 -    uint16_t first_index = StyleRuleIndexer::kImplicitStyleRuleIndex;
 -    flatbuffers::Offset<flatbuffers::Vector<uint16_t>> more_offset;
 +    uint32_t first_index = StyleRuleIndexer::kImplicitStyleRuleIndex;
 +    flatbuffers::Offset<flatbuffers::Vector<uint32_t>> more_offset;
- 
+
      if (!indices.empty()) {
        // Ensure that if the implicit rule is in the list, that it goes to
 @@ -38,7 +38,7 @@ BuildNameToRules(

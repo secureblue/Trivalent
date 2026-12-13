@@ -8,10 +8,10 @@ Subject: [PATCH] enable partitioning connections by default
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/net/base/features.cc b/net/base/features.cc
-index 29d9f71710bca..6e240d14a2746 100644
+index 5b781e2d57f20..80560b94061ed 100644
 --- a/net/base/features.cc
 +++ b/net/base/features.cc
-@@ -223,7 +223,7 @@ BASE_FEATURE(kSplitCodeCacheByNetworkIsolationKey,
+@@ -234,7 +234,7 @@ BASE_FEATURE(kSplitCodeCacheByNetworkIsolationKey,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
  BASE_FEATURE(kPartitionConnectionsByNetworkIsolationKey,

@@ -153,17 +153,17 @@ index aae688f787..1ab79f7b31 100644
        Sites use this feature to override the input of your keyboard, like for games or remote desktop apps
      </message>
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-index 1d656809ee..f59eb36f58 100644
+index f7eca2dda7..ad85c0ce3c 100644
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -535,6 +535,7 @@ void AddAiStrings(content::WebUIDataSource* html_source) {
+@@ -563,6 +563,7 @@ void AddAiStrings(content::WebUIDataSource* html_source) {
  void AddAppearanceStrings(content::WebUIDataSource* html_source,
                            Profile* profile) {
    static constexpr webui::LocalizedString kLocalizedStrings[] = {
 +      {"websiteDarkMode", IDS_WEBSITE_DARK_MODE},
        {"appearancePageTitle", IDS_SETTINGS_APPEARANCE},
        {"ctrlTabMru", IDS_SETTINGS_CTRL_TAB_MRU},
-       {"customWebAddress", IDS_SETTINGS_CUSTOM_WEB_ADDRESS},
+       {"glassEffect", IDS_SETTINGS_TAB_STYLING},
 @@ -2349,6 +2350,18 @@ bool ShouldLinkSecureDnsOsSettings() {
  void AddPrivacyStrings(content::WebUIDataSource* html_source,
                         Profile* profile) {
@@ -248,18 +248,18 @@ index 1d656809ee..f59eb36f58 100644
  #if !BUILDFLAG(IS_MAC)
        {"backgroundAppsLabel", IDS_SETTINGS_SYSTEM_BACKGROUND_APPS_LABEL},
 diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
-index f9503246a2..1239504bac 100644
+index 66af63af26..6e34801915 100644
 --- a/chrome/browser/ui/browser_actions.cc
 +++ b/chrome/browser/ui/browser_actions.cc
-@@ -612,7 +612,7 @@ void BrowserActions::InitializePageActionIconActions() {
-               bwi))
-           .SetActionId(kActionShowJsOptimizationsIcon)
-           .SetTooltipText(l10n_util::GetStringUTF16(
--              IDS_JS_OPTIMIZATIONS_DISABLED_ICON_TOOLTIP))
-+              IDS_JS_JIT_DISABLED_ICON_TOOLTIP))
-           .SetImage(ui::ImageModel::FromVectorIcon(
-               vector_icons::kShieldIcon, ui::kColorIcon,
-               ui::SimpleMenuModel::kDefaultIconSize))
+@@ -1013,7 +1013,7 @@ void BrowserActions::InitializePageActionIconActions() {
+                 bwi))
+             .SetActionId(kActionShowJsOptimizationsIcon)
+             .SetTooltipText(l10n_util::GetStringUTF16(
+-                IDS_JS_OPTIMIZATIONS_DISABLED_ICON_TOOLTIP))
++                IDS_JS_JIT_DISABLED_ICON_TOOLTIP))
+             .SetImage(ui::ImageModel::FromVectorIcon(
+                 vector_icons::kShieldIcon, ui::kColorIcon,
+                 ui::SimpleMenuModel::kDefaultIconSize))
 diff --git a/chrome/browser/ui/views/js_optimization/js_optimizations_page_action_controller.cc b/chrome/browser/ui/views/js_optimization/js_optimizations_page_action_controller.cc
 index 3fb5490f77..d9f23ce20d 100644
 --- a/chrome/browser/ui/views/js_optimization/js_optimizations_page_action_controller.cc

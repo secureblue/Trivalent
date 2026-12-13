@@ -10,62 +10,8 @@ Unless required by applicable law or agreed to in writing, software distributed 
 distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and limitations under the License.
 ---
-diff --git a/chrome/browser/resources/settings/people_page/people_page.html.ts b/chrome/browser/resources/settings/people_page/people_page.html.ts
-index b3303085ac..62a11cbb00 100644
---- a/chrome/browser/resources/settings/people_page/people_page.html.ts
-+++ b/chrome/browser/resources/settings/people_page/people_page.html.ts
-@@ -10,7 +10,7 @@ import type {SettingsPeoplePageElement} from './people_page.js';
-
- export function getHtml(this: SettingsPeoplePageElement) {
-   return html`<!--_html_template_start_-->
--<settings-section page-title="$i18n{peoplePageTitle}">
-+<settings-section page-title="$i18n{editPerson}">
-       <div>
-
- <if expr="not is_chromeos">
-diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html b/chrome/browser/resources/settings/privacy_page/privacy_page.html
-index e7b77860d8..3fbb25809d 100644
---- a/chrome/browser/resources/settings/privacy_page/privacy_page.html
-+++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html
-@@ -33,8 +33,8 @@
-         role-description="$i18n{subpageArrowRoleDescription}">
-     </cr-link-row>
-     <cr-link-row id="securityLinkRow" start-icon="privacy:lock"
--        class="hr" label="$i18n{securityPageTitle}"
--        sub-label="$i18n{securityPageDescription}"
-+        class="hr" label="$i18n{privacyPageTitle}"
-+        sub-label="$i18n{privacyGuidePromoBody}"
-         @click="${this.onSecurityPageClick_}"
-         role-description="$i18n{subpageArrowRoleDescription}"></cr-link-row>
-     <cr-link-row id="siteSettingsLinkRow" start-icon="privacy:page-info"
-diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
-index 51af5ee843..d6e8f04729 100644
---- a/chrome/browser/resources/settings/route.ts
-+++ b/chrome/browser/resources/settings/route.ts
-@@ -172,7 +172,7 @@ function createRoutes(): SettingsRoutes {
- 
-   if (visibility.people !== false) {
-     r.PEOPLE = r.BASIC.createSection(
--        '/people', 'people', loadTimeData.getString('peoplePageTitle'));
-+        '/people', 'people', loadTimeData.getString('editPerson'));
-     if (loadTimeData.getBoolean('replaceSyncPromosWithSignInPromos')) {
-       r.ACCOUNT = r.PEOPLE.createChild('/account');
-       r.GOOGLE_SERVICES = r.PEOPLE.createChild('/googleServices');
-diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html b/chrome/browser/resources/settings/settings_menu/settings_menu.html
-index 0d30190f42..be8380adde 100644
---- a/chrome/browser/resources/settings/settings_menu/settings_menu.html
-+++ b/chrome/browser/resources/settings/settings_menu/settings_menu.html
-@@ -95,7 +95,7 @@
- <if expr="_google_chrome">
-           <cr-icon icon="settings-internal:google-g"></cr-icon>
- </if>
--          <span class="menu-label">$i18n{peoplePageTitle}</span>
-+          <span class="menu-label">$i18n{editPerson}</span>
-           <cr-ripple></cr-ripple>
-         </a>
-         <a role="menuitem" id="autofill" href="/autofill"
 diff --git a/chrome/browser/resources/new_tab_page_incognito_guest/incognito_tab.html b/chrome/browser/resources/new_tab_page_incognito_guest/incognito_tab.html
-index 87b28c196eb30..5d3a56f226044 100644
+index 04e88e027a..2797e89652 100644
 --- a/chrome/browser/resources/new_tab_page_incognito_guest/incognito_tab.html
 +++ b/chrome/browser/resources/new_tab_page_incognito_guest/incognito_tab.html
 @@ -22,12 +22,6 @@ document.querySelector('#incognitothemecss').href =
@@ -81,14 +27,69 @@ index 87b28c196eb30..5d3a56f226044 100644
    <div id="bulletpoints-wrapper">
      <div class="bulletpoints first">$i18nRaw{incognitoTabFeatures}</div>
      <div class="bulletpoints">$i18nRaw{incognitoTabWarning}</div>
-diff --git a/chrome/browser/resources/settings/settings_main/settings_main.html b/chrome/browser/resources/settings/settings_main/settings_main.html
-index a7e073c70e..9d8033f1cb 100644
---- a/chrome/browser/resources/settings/settings_main/settings_main.html
-+++ b/chrome/browser/resources/settings/settings_main/settings_main.html
-@@ -1,6 +1,5 @@
+diff --git a/chrome/browser/resources/settings/people_page/people_page.html.ts b/chrome/browser/resources/settings/people_page/people_page.html.ts
+index 62ecdd2164..d816086db4 100644
+--- a/chrome/browser/resources/settings/people_page/people_page.html.ts
++++ b/chrome/browser/resources/settings/people_page/people_page.html.ts
+@@ -9,7 +9,7 @@ import type {SettingsPeoplePageElement} from './people_page.js';
+
+ export function getHtml(this: SettingsPeoplePageElement) {
+   return html`<!--_html_template_start_-->
+-<settings-section page-title="$i18n{peoplePageTitle}">
++<settings-section page-title="$i18n{editPerson}">
+   <div>
+
+ <if expr="not is_chromeos">
+diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+index 6ab1a26f1e..05e1122ca5 100644
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+@@ -39,8 +39,8 @@ export function getHtml(this: SettingsPrivacyPageElement) {
+       role-description="$i18n{subpageArrowRoleDescription}">
+   </cr-link-row>
+   <cr-link-row id="securityLinkRow" start-icon="privacy:lock" class="hr"
+-      label="$i18n{securityPageTitle}"
+-      sub-label="$i18n{securityPageDescription}"
++      label="$i18n{privacyPageTitle}"
++      sub-label="$i18n{privacyGuidePromoBody}"
+       @click="${this.onSecurityPageClick_}"
+       role-description="$i18n{subpageArrowRoleDescription}">
+   </cr-link-row>
+diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
+index ebc2df151c..56f1c324f8 100644
+--- a/chrome/browser/resources/settings/route.ts
++++ b/chrome/browser/resources/settings/route.ts
+@@ -196,7 +196,7 @@ function createRoutes(): SettingsRoutes {
+     }
+   } else if (visibility.people !== false) {
+     r.PEOPLE = r.BASIC.createSection(
+-        '/people', 'people', loadTimeData.getString('peoplePageTitle'));
++        '/people', 'people', loadTimeData.getString('editPerson'));
+     addSharedPeopleRoutes(r, r.PEOPLE);
+   }
+
+diff --git a/chrome/browser/resources/settings/settings_main/settings_main.html.ts b/chrome/browser/resources/settings/settings_main/settings_main.html.ts
+index 790d5b23e8..2d204aeb81 100644
+--- a/chrome/browser/resources/settings/settings_main/settings_main.html.ts
++++ b/chrome/browser/resources/settings/settings_main/settings_main.html.ts
+@@ -10,7 +10,6 @@ export function getHtml(this: SettingsMainElement) {
+   return html`<!--_html_template_start_-->
  <div id="noSearchResults" ?hidden="${!this.showNoResultsFound_}">
    <div>$i18n{searchNoResults}</div>
 -  <div>$i18nRaw{searchNoResultsHelp}</div>
  </div>
  ${this.showManagedHeader_() ? html`
    <managed-footnote></managed-footnote>
+diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
+index a2dd519d23..4d9807c4a0 100644
+--- a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
++++ b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
+@@ -31,7 +31,7 @@ export function getHtml(this: SettingsMenuElement) {
+ <if expr="_google_chrome">
+         <cr-icon icon="settings-internal:google-g"></cr-icon>
+ </if>
+-        <span class="menu-label">$i18n{peoplePageTitle}</span>
++        <span class="menu-label">$i18n{editPerson}</span>
+         <cr-ripple></cr-ripple>
+       </a>
+     `}
