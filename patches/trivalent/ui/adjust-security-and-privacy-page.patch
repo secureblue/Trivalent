@@ -174,21 +174,6 @@ index d1475324a5..eba019a096 100644
        'profile.password_manager_leak_detection':
            'passwordManagerLeakDetectionPref_',
      });
-diff --git a/chrome/browser/ui/webui/settings/security_settings_provider.cc b/chrome/browser/ui/webui/settings/security_settings_provider.cc
-index 8e35b19caa..d9f1888e5b 100644
---- a/chrome/browser/ui/webui/settings/security_settings_provider.cc
-+++ b/chrome/browser/ui/webui/settings/security_settings_provider.cc
-@@ -32,9 +32,7 @@ void AddSecurityData(content::WebUIDataSource* html_source) {
-           safe_browsing::kHashPrefixRealTimeLookupsSamplePing));
- 
-   html_source->AddBoolean(
--      "enableBlockV8OptimizerOnUnfamiliarSites",
--      base::FeatureList::IsEnabled(
--          content_settings::features::kBlockV8OptimizerOnUnfamiliarSites));
-+      "enableBlockV8OptimizerOnUnfamiliarSites", false);
- }
- 
- }  // namespace settings
 diff --git a/components/security_interstitials/core/browser/resources/interstitial_large.js b/components/security_interstitials/core/browser/resources/interstitial_large.js
 index 5f4217446a..8dc0759c9b 100644
 --- a/components/security_interstitials/core/browser/resources/interstitial_large.js
