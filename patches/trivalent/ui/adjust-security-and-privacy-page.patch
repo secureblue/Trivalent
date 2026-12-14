@@ -132,15 +132,7 @@ index d1475324a5..eba019a096 100644
  import {loadTimeData} from '../../i18n_setup.js';
  import type {MetricsBrowserProxy} from '../../metrics_browser_proxy.js';
  import {MetricsBrowserProxyImpl, PrivacyElementInteractions, SafeBrowsingInteractions} from '../../metrics_browser_proxy.js';
-@@ -60,6 +62,7 @@ export enum HttpsFirstModeSetting {
-   ENABLED_BALANCED = 3,
- }
- 
-+
- export interface SettingsSecurityPageElement {
-   $: {
-     passwordsLeakToggle: SettingsToggleButtonElement,
-@@ -128,6 +131,10 @@ export class SettingsSecurityPageElement extends
+@@ -128,6 +130,10 @@ export class SettingsSecurityPageElement extends
        hideExtendedReportingRadioButton_: {type: Boolean},
        showDisableSafebrowsingDialog_: {type: Boolean},
  
@@ -151,7 +143,7 @@ index d1475324a5..eba019a096 100644
        /**
         * A timestamp that records the last time the user visited this page or
         * returned to it.
-@@ -153,6 +160,22 @@ export class SettingsSecurityPageElement extends
+@@ -153,6 +159,22 @@ export class SettingsSecurityPageElement extends
      };
    }
  
@@ -174,7 +166,7 @@ index d1475324a5..eba019a096 100644
    protected accessor showSecureDnsSetting_: boolean =
        loadTimeData.getBoolean('showSecureDnsSetting');
  
-@@ -203,6 +226,7 @@ export class SettingsSecurityPageElement extends
+@@ -203,6 +225,7 @@ export class SettingsSecurityPageElement extends
        'generated.safe_browsing': 'safeBrowsingPref_',
        'generated.https_first_mode_enabled': 'httpsFirstModePref_',
        'generated.password_leak_detection': 'passwordLeakDetectionPref_',
