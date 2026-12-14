@@ -18,19 +18,29 @@ A security-focused, Chromium-based browser for desktop Linux inspired by [Vanadi
 
 ### In scope
 
-* Desktop-relevant patches from Vanadium (located in vanadium_patches)
-* Changes that increase hardening against known and unknown vulnerabilities
-* Changes that make secondary browser features opt-in instead of opt-out (for example, making the password manager and search suggestions opt-in)
-* Changes that disable opt-in metrics and data collection, so long as they have no security implications
+- Desktop-relevant patches from Vanadium (located in `patches/third_party/vanadium`)
+- Changes that increase hardening against known and unknown vulnerabilities
+- Changes that make secondary browser features opt-in instead of opt-out (for example, making the password manager and search suggestions opt-in)
+- Changes that disable opt-in metrics and data collection, so long as they have no security implications
+- Minor user experience (UX) or usability improvements following these guidelines:
+  - UX improvements that simply toggle or augment existing browser elements
+  - No overhauls/reworks of existing functionality
+  - Keeping changes minimal and easily toggleable
 
 ### Out of scope
 
-* Any changes that sacrifice security for "privacy" (for example, enabling MV2) <sup>[why?](https://developer.chrome.com/docs/extensions/develop/migrate/improve-security)</sup>
-* Any novel functionality that is unrelated to security
+- Any changes that sacrifice security for "privacy" (for example, enabling MV2) <sup>[why?](https://developer.chrome.com/docs/extensions/develop/migrate/improve-security)</sup>
+- Any novel functionality that is unrelated to security
 
 ## Installation
 
 Official support is only provided via [secureblue](https://github.com/secureblue/secureblue/). Unsupported installation is also possible [via our repo](https://repo.secureblue.dev/secureblue.repo). "Support" here refers to which systems Trivalent is tested against. It does not mean that it's forbidden to open GitHub issues regarding Trivalent's use on other systems.
+
+Note that this RPM repo also includes other packages such as secureblue's kernel builds. If you only want to install Trivalent, you can add the following line to the end of the repo file:
+
+```
+includepkgs=trivalent*
+```
 
 ## Post-install
 
@@ -41,8 +51,8 @@ There is also a Website Dark Mode preference added to `chrome://settings/appeara
 \
 Additionally, the following flags are available that provide extra hardening but may cause breakage or usability issues:
 
-* `chrome://flags/#show-punycode-domains`
-* `chrome://flags/#clear-cross-origin-referrers`
+- `chrome://flags/#show-punycode-domains`
+- `chrome://flags/#clear-cross-origin-referrers`
 
 Other flags are also provided for compatibility should you experience an issue related to some of the hardening enabled by default. For example, the default pop-up blocker is very strict, it may optionally be disabled `chrome://flags/#strict-popup-blocking` to improve usability.
 

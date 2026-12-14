@@ -11,10 +11,10 @@ distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, e
 See the License for the specific language governing permissions and limitations under the License.
 ---
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index f2b923756b..885e1c02c6 100644
+index f526d4df2d..b87300939b 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -163,6 +163,8 @@
+@@ -166,6 +166,8 @@
  #define IDC_GROUP_TARGET_TAB            35052
  #define IDC_DUPLICATE_TARGET_TAB        35053
 
@@ -24,11 +24,11 @@ index f2b923756b..885e1c02c6 100644
  #define IDC_CUT                         36000
  #define IDC_COPY                        36001
 diff --git a/chrome/browser/ui/actions/chrome_action_id.h b/chrome/browser/ui/actions/chrome_action_id.h
-index 9da2b68be3..f7cb7b9104 100644
+index 4bcf8e9afd..63da8fa3ba 100644
 --- a/chrome/browser/ui/actions/chrome_action_id.h
 +++ b/chrome/browser/ui/actions/chrome_action_id.h
-@@ -579,6 +579,7 @@
-   E(kActionShowDownloads, IDC_SHOW_DOWNLOADS) \
+@@ -367,6 +367,7 @@
+   E(kActionShowDownloads) \
    E(kActionClearBrowsingData, IDC_CLEAR_BROWSING_DATA) \
    E(kActionPrint, IDC_PRINT) \
 +  E(kActionWebsiteDarkmode, IDC_WEBSITE_DARKMODE) \
@@ -36,10 +36,10 @@ index 9da2b68be3..f7cb7b9104 100644
    E(kActionSendTabToSelf, IDC_SEND_TAB_TO_SELF) \
    E(kActionQrCodeGenerator, IDC_QRCODE_GENERATOR) \
 diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
-index bf32395f9b..58ac707068 100644
+index 812961aed2..a3a1089019 100644
 --- a/chrome/browser/ui/browser_actions.cc
 +++ b/chrome/browser/ui/browser_actions.cc
-@@ -687,6 +687,16 @@ void BrowserActions::InitializeBrowserActions() {
+@@ -1055,6 +1055,16 @@ void BrowserActions::InitializeChromeMenuActions() {
            .SetEnabled(chrome::CanPrint(bwi))
            .Build());
 
@@ -55,30 +55,30 @@ index bf32395f9b..58ac707068 100644
 +
    const bool is_incognito = profile_->IsIncognitoProfile();
    root_action_item_->AddChild(
-       ChromeMenuAction(base::BindRepeating(
+       ChromeMenuAction(
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index d637eecb9e..621b51f79c 100644
+index afc3f64a97..e81b5da37d 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -745,6 +745,10 @@ bool BrowserCommandController::ExecuteCommandWithDisposition(
+@@ -985,6 +985,10 @@ void BrowserCommandController::HandleCommandWithDisposition(
        Print(browser_);
        break;
 
 +    case IDC_WEBSITE_DARKMODE:
-+      ToggleWebsiteDarkmode(browser_->profile()->GetPrefs());
++      ToggleWebsiteDarkmode(browser_->GetProfile()->GetPrefs());
 +      break;
 +
  #if BUILDFLAG(ENABLE_PRINTING)
      case IDC_BASIC_PRINT:
        base::RecordAction(base::UserMetricsAction("Accel_Advanced_Print"));
-@@ -1687,6 +1691,7 @@ void BrowserCommandController::InitCommandState() {
-   command_updater_.UpdateCommandEnabled(
+@@ -1942,6 +1946,7 @@ void BrowserCommandController::InitCommandState() {
+   command_updater_->UpdateCommandEnabled(
        IDC_SHOW_TABS_FROM_OTHER_DEVICES_SIDE_PANEL,
        TabsFromOtherDevicesSidePanelCoordinator::IsSupported(profile()));
-+  command_updater_.UpdateCommandEnabled(IDC_WEBSITE_DARKMODE, true);
-   command_updater_.UpdateCommandEnabled(IDC_SHOW_DOWNLOADS, true);
-   command_updater_.UpdateCommandEnabled(IDC_SHOW_COMMENTS_SIDE_PANEL, true);
-   command_updater_.UpdateCommandEnabled(IDC_FIND_AND_EDIT_MENU, true);
++  command_updater_->UpdateCommandEnabled(IDC_WEBSITE_DARKMODE, true);
+   command_updater_->UpdateCommandEnabled(IDC_SHOW_DOWNLOADS, true);
+   command_updater_->UpdateCommandEnabled(IDC_SHOW_COMMENTS_SIDE_PANEL, true);
+   command_updater_->UpdateCommandEnabled(IDC_FIND_AND_EDIT_MENU, true);
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
 index cd7f650386..261e7e0d53 100644
 --- a/chrome/browser/ui/browser_commands.cc
@@ -96,19 +96,19 @@ index cd7f650386..261e7e0d53 100644
  void OpenReportUnsafeSiteDialog(BrowserWindowInterface* browser) {
    base::RecordAction(UserMetricsAction("ReportUnsafeSite"));
 diff --git a/chrome/browser/ui/browser_commands.h b/chrome/browser/ui/browser_commands.h
-index 9a4b59415d..06f30410b0 100644
+index cd5696602e..55e2491be7 100644
 --- a/chrome/browser/ui/browser_commands.h
 +++ b/chrome/browser/ui/browser_commands.h
-@@ -28,6 +28,7 @@ class BrowserWindowInterface;
+@@ -29,6 +29,7 @@ class BrowserWindowInterface;
  class CommandObserver;
  class GURL;
  class Profile;
 +class PrefService;
  enum class DevToolsOpenedByAction;
- 
+
  namespace content {
-@@ -251,6 +252,7 @@ void SharingHub(BrowserWindowInterface* browser);
- void ScreenshotCapture(BrowserWindowInterface* browser);
+@@ -286,6 +287,7 @@ void ScreenshotCapture(BrowserWindowInterface* browser);
+ void ShowTtcMenuItem(BrowserWindowInterface* browser);
  void SavePage(BrowserWindowInterface* browser);
  bool CanSavePage(const BrowserWindowInterface* browser);
 +void ToggleWebsiteDarkmode(PrefService* pref_service);
@@ -128,10 +128,10 @@ index dc2fed7651..d1956d42ce 100644
    kShowHistoryCluster,
    kShowReadAnything,
 diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar_handler.cc b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar_handler.cc
-index c442fa1941..db6ef82436 100644
+index 96695a255d..6dc57f6362 100644
 --- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar_handler.cc
 +++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar_handler.cc
-@@ -40,6 +40,8 @@ namespace {
+@@ -41,6 +41,8 @@ namespace {
  std::optional<side_panel::customize_chrome::mojom::ActionId>
  MojoActionForChromeAction(actions::ActionId action_id) {
    switch (action_id) {
@@ -140,7 +140,7 @@ index c442fa1941..db6ef82436 100644
      case kActionSidePanelShowBookmarks:
        return side_panel::customize_chrome::mojom::ActionId::kShowBookmarks;
      case kActionSidePanelShowHistoryCluster:
-@@ -102,6 +104,8 @@ MojoActionForChromeAction(actions::ActionId action_id) {
+@@ -106,6 +108,8 @@ MojoActionForChromeAction(actions::ActionId action_id) {
  std::optional<actions::ActionId> ChromeActionForMojoAction(
      side_panel::customize_chrome::mojom::ActionId action_id) {
    switch (action_id) {
@@ -149,15 +149,15 @@ index c442fa1941..db6ef82436 100644
      case side_panel::customize_chrome::mojom::ActionId::kShowBookmarks:
        return kActionSidePanelShowBookmarks;
      case side_panel::customize_chrome::mojom::ActionId::kShowHistoryCluster:
-@@ -350,6 +354,8 @@ void CustomizeToolbarHandler::ListActions(ListActionsCallback callback) {
+@@ -339,6 +343,8 @@ void CustomizeToolbarHandler::ListActions(ListActionsCallback callback) {
               side_panel::customize_chrome::mojom::CategoryId::kYourChrome);
    add_action(kActionClearBrowsingData,
               side_panel::customize_chrome::mojom::CategoryId::kYourChrome);
 +  add_action(kActionWebsiteDarkmode,
 +             side_panel::customize_chrome::mojom::CategoryId::kYourChrome);
- 
-   if (!base::FeatureList::IsEnabled(tabs::kHorizontalTabStripComboButton) &&
-       features::HasTabSearchToolbarButton()) {
+
+   add_action(kActionPrint,
+              side_panel::customize_chrome::mojom::CategoryId::kTools);
 diff --git a/chrome/app/vector_icons/BUILD.gn b/chrome/app/vector_icons/BUILD.gn
 index 7549ff5614..7b607f2518 100644
 --- a/chrome/app/vector_icons/BUILD.gn

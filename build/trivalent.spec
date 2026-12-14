@@ -18,10 +18,6 @@
 %global chromium_name_branding Trivalent
 %global chromium_path %{_libdir}/%{chromium_name}
 
-%global with_selinux 1
-%global modulename %{chromium_name}
-%global selinuxtype targeted
-
 # To generate this list, go into %%{buildroot}%%{chromium_path} and run
 # for i in `find . -name "*.so" | sort`; do NAME=`basename -s .so $i`; printf "$NAME|"; done
 %global __provides_exclude_from ^(%{chromium_path}/.*\\.so|%{chromium_path}/.*\\.so.*)$
@@ -35,27 +31,19 @@
 # And prevents downloading proprietary libraries at runtime (Widevine)
 %global enable_proprietary_codecs 1
 
-# The system toolchain is more out-of-date compared to chromium's
-# It also loses out on some performance optimisations that chromium's toolchain can provide (like siso)
-# This is needed for non-x64 arches since the chromium toolchain doesn't support anything but x64
-%ifarch x86_64
-%global use_system_toolchain 0
-%else
-%global use_system_toolchain 1
-%endif
-
 Source69: chromium-version.txt
+Source70: trivalent-release.txt
 
 Name:	%{chromium_name}
 %{lua:
   local f = io.open(macros['_sourcedir']..'/chromium-version.txt', 'r')
   local version_tag = f:read "*all"
-
   -- This will dynamically set the version based on chromium's latest stable release channel
   print("Version: "..version_tag.."\n")
 
-  -- This will automatically increment the release every ~1 hour
-  print("Release: "..(os.time() // 4000).."\n")
+  local r = io.open(macros['_sourcedir']..'/trivalent-release.txt', 'r')
+  local release = r:read "*all"
+  print("Release: "..release.."\n")
 }
 
 Summary: A security-focused browser built upon Google's Chromium web browser
@@ -82,15 +70,8 @@ Source18: %{chromium_name}256.png
 #Source19: %{chromium_name}22-text.png
 #Source20: %{chromium_name}22-text-white.png
 
-Source21: %{chromium_name}.fc
-Source22: %{chromium_name}.if
-Source23: %{chromium_name}.te
 %if %{enable_proprietary_codecs}
 Source24: %{chromium_name}-drm-fix-secontexts.conf
-%endif
-
-%if %{use_system_toolchain}
-Patch9999: chromium-148-v8-sanitize-build-error.patch
 %endif
 
 ### Patches ###
@@ -108,19 +89,6 @@ Patch9999: chromium-148-v8-sanitize-build-error.patch
 
     local count = 0
     local printPatch = ""
-
-    if macros['use_system_toolchain'] == "1" then
-        count = 1000
-        printPatch = ""
-        for p in ipairs(fpatches) do
-            os.execute("echo 'Patching in "..fpatches[p].."'")
-            printPatch = "Patch"..count..": fedora-"..count..".patch"
-            rpm.execute("echo", printPatch)
-            print(printPatch.."\n")
-            count = count + 1
-        end
-        rpm.define("_fedoraPatchCount "..count-1)
-    end
 
     count = 2000
     printPatch = ""
@@ -144,9 +112,6 @@ Patch9999: chromium-148-v8-sanitize-build-error.patch
     end
     rpm.define("_trivalentPatchCount "..count-1)
 
-	if macros['use_system_toolchain'] == "1" then
-    	os.execute("echo 'Autopatch F: "..macros['_fedoraPatchCount'].."'")
-	end
     os.execute("echo 'Autopatch V: "..macros['_vanadiumPatchCount'].."'")
     os.execute("echo 'Autopatch T: "..macros['_trivalentPatchCount'].."'")
 }
@@ -203,34 +168,10 @@ BuildRequires: python3-jinja2
 BuildRequires: yasm
 BuildRequires: zlib-devel
 BuildRequires:	systemd
+BuildRequires:  systemd-rpm-macros
 BuildRequires: libevdev-devel
 # One of the python scripts invokes git to look for a hash. So helpful.
 BuildRequires:	git-core
-
-%if %{use_system_toolchain}
-BuildRequires: clang
-BuildRequires: clang-tools-extra
-BuildRequires: compiler-rt
-BuildRequires: llvm
-BuildRequires: lld
-BuildRequires: rustc
-BuildRequires: rustfmt
-BuildRequires: bindgen-cli
-BuildRequires: ninja-build
-BuildRequires: gn
-BuildRequires: nodejs
-%global build_target() \
-	export NINJA_STATUS="[%2:%f/%t] " ; \
-	ninja -j %{numjobs} -C '%1' '%2'
-%endif
-
-%if 0%{?with_selinux}
-BuildRequires:  container-selinux
-BuildRequires:  make
-BuildRequires:  selinux-policy-devel
-BuildRequires:  systemd-rpm-macros
-Recommends:     (%{name}-selinux if selinux-policy-%{selinuxtype})
-%endif
 
 Requires: nss%{_isa} >= 3.26
 Requires: nss-mdns%{_isa}
@@ -240,6 +181,7 @@ Requires: bubblewrap
 Requires: procps-ng
 Requires: policycoreutils-python-utils
 Requires: policycoreutils
+Recommends:     (%{name}-selinux if selinux-policy)
 
 ExclusiveArch: x86_64 aarch64
 
@@ -393,11 +335,6 @@ Provides: bundled(zstd)
 %setup -q -n chromium-%{version}
 
 ### Patches ###
-%if %{use_system_toolchain}
-# License: MIT
-%autopatch -p1 -m 1000 -M %{_fedoraPatchCount}
-%patch -P9999 -p1 -R -b .v8-sanitize-build-error
-%endif
 # License: GPL-2.0-Only
 %autopatch -p1 -m 2000 -M %{_vanadiumPatchCount}
 # License: Apache-2.0
@@ -422,7 +359,7 @@ find . -type f \( -iname "*.grd" -o -iname "*.grdp" -o -iname "*.xtb" \) \
         -e 's/REMOVE_PLACEHOLDER_GOOGLE_CHROME/Google Chrome/g' \
         -e 's/REMOVE_PLACEHOLDER_CHROME_WEB_STORE/Chrome Web Store/g' \
         -e 's/REMOVE_PLACEHOLDER_THE_CHROMIUM_AUTHORS/The Chromium Authors/g' \
-        -e 's/REMOVE_PLACEHOLDER_CHROMIUM_PROJECT_TAG/ph>Chromium<ph/g' {} + 
+        -e 's/REMOVE_PLACEHOLDER_CHROMIUM_PROJECT_TAG/ph>Chromium<ph/g' {} +
 
 ### Branding ###
 cp -a %{SOURCE12} chrome/app/theme/chromium/product_logo_16.png
@@ -453,37 +390,9 @@ cp -a %{SOURCE13} chrome/app/theme/default_200_percent/chromium/product_logo_32.
 # See `man find` for how the `-exec command {} +` syntax works
 find -type f \( -iname "*.py" \) -exec sed -i '1s=^#! */usr/bin/\(python\|env python\)[23]\?=#!%{__python3}=' {} +
 
-# Use system nodejs if desired
-%if %{use_system_toolchain}
-mkdir -p third_party/node/linux/node-linux-x64/bin
-rm third_party/node/linux/node-linux-x64/bin/node
-ln -s $(which node) third_party/node/linux/node-linux-x64/bin/node
-%endif
-
-# Hard code extra version
-sed -i 's/getenv("CHROME_VERSION_EXTRA")/"%{chromium_name}"/' chrome/common/channel_info_posix.cc
-
-%if 0%{?with_selinux}
-mkdir -p selinux
-cp -a %{SOURCE21} %{SOURCE22} %{SOURCE23} selinux
-%endif
-
 %build
-# Build SELinux policy module first so any failure in this step makes the build fail early.
-%if 0%{?with_selinux}
-make -f %{_datadir}/selinux/devel/Makefile %{modulename}.pp
-bzip2 -9 %{modulename}.pp
-%endif
-
-# reduce warnings
-FLAGS=""
-%if %{use_system_toolchain}
-FLAGS+=" -Wno-unknown-warning-option"
-%endif
-
-CFLAGS="$FLAGS"
-CXXFLAGS="$FLAGS"
-
+CFLAGS=""
+CXXFLAGS=""
 LDFLAGS=""
 RUSTFLAGS=""
 
@@ -499,15 +408,13 @@ export RUSTFLAGS
 
 export RUSTC_BOOTSTRAP=1
 
-%if %{use_system_toolchain}
-declare -r clang_version="$(clang --version | sed -n 's/clang version //p' | cut -d. -f1)"
-declare -r clang_base_path="$(PATH=/usr/bin:/usr/sbin which clang | sed 's#/bin/.*##')"
-declare -r rust_bindgen_root="$(which bindgen | sed 's#/s\?bin/.*##')"
-%else
-declare -r SOURCE_DIR="$PWD/third_party"
+declare -r SOURCE_DIR="${PWD}/third_party"
 # add internal gn to PATH for build
-PATH="$PATH:$PWD/buildtools/linux64"
+PATH="${PATH}:${PWD}/buildtools/linux64"
 export PATH
+ 
+%ifarch aarch64
+unset PKG_CONFIG_PATH
 %endif
 
 CHROMIUM_GN_DEFINES=''
@@ -515,34 +422,24 @@ CHROMIUM_GN_DEFINES=''
 CHROMIUM_GN_DEFINES+=' target_cpu="arm64"'
 CHROMIUM_GN_DEFINES+=' use_v4l2_codec=true'
 CHROMIUM_GN_DEFINES+=' use_vaapi=false'
-# CHROMIUM_GN_DEFINES+=' enable_shadow_call_stack=true'
+%else
+CHROMIUM_GN_DEFINES+=' use_sysroot=false' # we dont use the sysroot on x64
+CHROMIUM_GN_DEFINES+=' system_libdir="%{_lib}"'
+CHROMIUM_GN_DEFINES+=' rtc_link_pipewire=true'
 %endif
 %if %{enable_proprietary_codecs}
 CHROMIUM_GN_DEFINES+=' ffmpeg_branding="Chrome" proprietary_codecs=true enable_widevine=true'
 %endif
-%if %{use_system_toolchain}
-CHROMIUM_GN_DEFINES+=" custom_toolchain=\"//build/toolchain/linux/unbundle:default\""
-CHROMIUM_GN_DEFINES+=" host_toolchain=\"//build/toolchain/linux/unbundle:default\""
-CHROMIUM_GN_DEFINES+=" clang_base_path=\"$clang_base_path\""
-CHROMIUM_GN_DEFINES+=" clang_version=$clang_version"
-CHROMIUM_GN_DEFINES+=" clang_use_chrome_plugins=false"
-CHROMIUM_GN_DEFINES+=" rust_sysroot_absolute=\"$(rustc --print sysroot)\""
-CHROMIUM_GN_DEFINES+=" rust_bindgen_root=\"$rust_bindgen_root\""
-CHROMIUM_GN_DEFINES+=" rustc_version=\"$(rustc --version | awk '{print $2}')\""
-CHROMIUM_GN_DEFINES+=" chrome_pgo_phase=0"
-%endif
-CHROMIUM_GN_DEFINES+=' system_libdir="%{_lib}"'
 CHROMIUM_GN_DEFINES+=' is_official_build=true'
 CHROMIUM_GN_DEFINES+=' is_cfi=true use_cfi_cast=true'
 CHROMIUM_GN_DEFINES+=' enable_reporting=false'
 CHROMIUM_GN_DEFINES+=' enable_remoting=false'
 CHROMIUM_GN_DEFINES+=' is_clang=true'
-CHROMIUM_GN_DEFINES+=' use_sysroot=false'
 CHROMIUM_GN_DEFINES+=' target_os="linux"'
 CHROMIUM_GN_DEFINES+=' current_os="linux"'
 CHROMIUM_GN_DEFINES+=' treat_warnings_as_errors=false'
 CHROMIUM_GN_DEFINES+=' enable_vr=false'
-CHROMIUM_GN_DEFINES+=' use_webgpu_on_vulkan_via_gl_interop=false' # disable WebGPU
+CHROMIUM_GN_DEFINES+=' enable_pdf_save_to_drive=false' # disable Google drive PDF viewer integration
 CHROMIUM_GN_DEFINES+=' use_static_angle=true angle_shared_libvulkan=false' # bundle graphics libraries
 CHROMIUM_GN_DEFINES+=' enable_swiftshader=false enable_swiftshader_vulkan=false' # build without swiftshader
 CHROMIUM_GN_DEFINES+=' dawn_use_swiftshader=false angle_enable_swiftshader=false' # disable rendering usage of swiftshader
@@ -554,7 +451,7 @@ CHROMIUM_GN_DEFINES+=' safe_browsing_use_unrar=false'
 CHROMIUM_GN_DEFINES+=' use_kerberos=true'
 CHROMIUM_GN_DEFINES+=' use_qt6=true moc_qt6_path="%{_libdir}/qt6/libexec/"'
 CHROMIUM_GN_DEFINES+=' use_pulseaudio=true'
-CHROMIUM_GN_DEFINES+=' rtc_use_pipewire=true rtc_link_pipewire=true'
+CHROMIUM_GN_DEFINES+=' rtc_use_pipewire=true'
 CHROMIUM_GN_DEFINES+=' v8_enable_drumbrake=true'
 export CHROMIUM_GN_DEFINES
 
@@ -566,13 +463,9 @@ fi
 
 mkdir -p %{chromebuilddir}
 
-gn --script-executable=%{__python3} gen --args="$CHROMIUM_GN_DEFINES" %{chromebuilddir}
+gn --script-executable=%{__python3} gen --args="${CHROMIUM_GN_DEFINES}" %{chromebuilddir}
 
-%if %{use_system_toolchain}
-%build_target %{chromebuilddir} chrome
-%else
-%{__python3} $SOURCE_DIR/depot_tools/autoninja.py -C %{chromebuilddir} chrome
-%endif
+%{__python3} ${SOURCE_DIR}/depot_tools/autoninja.py -C %{chromebuilddir} chrome
 
 %install
 rm -rf %{buildroot}
@@ -590,9 +483,9 @@ export BUILD_TARGET=`cat /etc/redhat-release`
 export CHROMIUM_PATH=%{chromium_path}
 export CHROMIUM_NAME=%{chromium_name}
 
-sed -i "s|@@BUILD_TARGET@@|$BUILD_TARGET|g" %{buildroot}%{chromium_path}/%{chromium_name}.sh
-sed -i "s|@@CHROMIUM_PATH@@|$CHROMIUM_PATH|g" %{buildroot}%{chromium_path}/%{chromium_name}.sh
-sed -i "s|@@CHROMIUM_NAME@@|$CHROMIUM_NAME|g" %{buildroot}%{chromium_path}/%{chromium_name}.sh
+sed -i "s|@@BUILD_TARGET@@|${BUILD_TARGET}|g" %{buildroot}%{chromium_path}/%{chromium_name}.sh
+sed -i "s|@@CHROMIUM_PATH@@|${CHROMIUM_PATH}|g" %{buildroot}%{chromium_path}/%{chromium_name}.sh
+sed -i "s|@@CHROMIUM_NAME@@|${CHROMIUM_NAME}|g" %{buildroot}%{chromium_path}/%{chromium_name}.sh
 
 ln -s ../..%{chromium_path}/%{chromium_name}.sh %{buildroot}%{_bindir}/%{chromium_name}
 mkdir -p %{buildroot}%{_mandir}/man1/
@@ -613,9 +506,9 @@ popd
 
 %if ! %{enable_debug}
 pushd %{buildroot}%{chromium_path}/
-for f in *.so *.so.1 chrome_crashpad_handler %{chromium_name} headless_shell chromedriver ; do
-   [ -f $f ] && strip $f
-done
+    for f in *.so *.so.1 chrome_crashpad_handler %{chromium_name} ; do
+       [ -f "${f}" && "${f}" != "libqt6_shim.so" ] && strip "${f}"
+    done
 popd
 %endif
 
@@ -643,12 +536,8 @@ appstream-util validate-relax --nonet ${RPM_BUILD_ROOT}%{_datadir}/metainfo/%{ch
 mkdir -p %{buildroot}%{_datadir}/gnome-control-center/default-apps/
 cp -a %{SOURCE9} %{buildroot}%{_datadir}/gnome-control-center/default-apps/
 
-%if 0%{?with_selinux}
-install -Dp -m 0644 -t %{buildroot}%{_datadir}/selinux/packages/%{selinuxtype} %{modulename}.pp.bz2
-install -Dp -m 0644 -t %{buildroot}%{_datadir}/selinux/devel/include/distributed selinux/%{modulename}.if
 %if %{enable_proprietary_codecs}
-install -Dp -m 0644 %{SOURCE24} %{buildroot}%{_user_tmpfilesdir}/%{modulename}-drm-fix-secontexts.conf
-%endif
+install -Dp -m 0644 %{SOURCE24} %{buildroot}%{_user_tmpfilesdir}/%{chromium_name}-drm-fix-secontexts.conf
 %endif
 
 %files
@@ -682,6 +571,10 @@ install -Dp -m 0644 %{SOURCE24} %{buildroot}%{_user_tmpfilesdir}/%{modulename}-d
 %dir %{chromium_path}/locales/
 %{chromium_path}/locales/*.pak
 
+%if %{enable_proprietary_codecs}
+%{_user_tmpfilesdir}/%{chromium_name}-drm-fix-secontexts.conf
+%endif
+
 %package qt6-ui
 Summary: Qt6 UI built from %{chromium_name_branding}
 Requires: %{chromium_name}%{_isa} = %{version}-%{release}
@@ -691,46 +584,3 @@ Qt6 UI for %{chromium_name_branding}.
 
 %files qt6-ui
 %{chromium_path}/libqt6_shim.so
-
-%if 0%{?with_selinux}
-%package selinux
-Summary:        SELinux policies for %{chromium_name_branding}
-License:        Apache-2.0 OR MIT
-
-Requires:       %{name}
-Requires:       selinux-policy-%{selinuxtype}
-Requires:       systemd
-Requires(post): selinux-policy-%{selinuxtype}
-Requires(post): systemd
-Recommends:     container-selinux
-BuildArch:      noarch
-%{?selinux_requires_min}
-
-%description selinux
-SELinux policy modules for %{chromium_name_branding}.
-
-%pre selinux
-%selinux_relabel_pre -s %{selinuxtype}
-
-%post selinux
-%selinux_modules_install -s %{selinuxtype} %{_datadir}/selinux/packages/%{selinuxtype}/%{modulename}.pp.bz2
-
-%postun selinux
-if [ "$1" -eq 0 ]; then
-    %selinux_modules_uninstall -s %{selinuxtype} %{modulename}
-    %selinux_relabel_post -s %{selinuxtype}
-fi
-
-%posttrans selinux
-%selinux_relabel_post -s %{selinuxtype}
-%{_sbindir}/restorecon -R %{chromium_path}
-
-%files selinux
-%{_datadir}/selinux/packages/%{selinuxtype}/%{modulename}.pp.*
-%{_datadir}/selinux/devel/include/distributed/%{modulename}.if
-%ghost %verify(not md5 size mode mtime) %{_selinux_store_path}/%{selinuxtype}/active/modules/200/%{modulename}
-%if %{enable_proprietary_codecs}
-%{_user_tmpfilesdir}/%{modulename}-drm-fix-secontexts.conf
-%endif
-# if with_selinux
-%endif

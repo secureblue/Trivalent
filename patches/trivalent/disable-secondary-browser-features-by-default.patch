@@ -11,10 +11,10 @@ distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, e
 See the License for the specific language governing permissions and limitations under the License.
 ---
 diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
-index 885ed2375b..3bb0fd7a57 100644
+index bf3fdc2ec5..00436f979b 100644
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
-@@ -171,11 +171,7 @@ bool IsTabGroupHoverCardsEnabled() {
+@@ -349,11 +349,7 @@ BASE_FEATURE(kNewTabButtonContextMenu, base::FEATURE_ENABLED_BY_DEFAULT);
  // Enables preview images in tab-hover cards.
  // https://crbug.com/41439486
  BASE_FEATURE(kTabHoverCardImages,
@@ -24,7 +24,7 @@ index 885ed2375b..3bb0fd7a57 100644
 -             base::FEATURE_ENABLED_BY_DEFAULT
 -#endif
  );
- 
+
  BASE_FEATURE(kTabModalUsesDesktopWidget, base::FEATURE_DISABLED_BY_DEFAULT);
 diff --git a/chrome/browser/sharing_hub/sharing_hub_features.cc b/chrome/browser/sharing_hub/sharing_hub_features.cc
 index 2ddc318a2b738..6fd447d8e5ce1 100644
@@ -52,22 +52,20 @@ index 2e0e1e41c3c58..d4b7b33d8830d 100644
  #if BUILDFLAG(IS_CHROMEOS)
    registry->RegisterDictionaryPref(kChromeLabsNewBadgeDictAshChrome);
  #endif
-diff --git a/components/history_clusters/core/features.cc b/components/history_clusters/core/features.cc
-index 54c0b44aca..c69d7a2ab3 100644
---- a/components/history_clusters/core/features.cc
-+++ b/components/history_clusters/core/features.cc
-@@ -16,11 +16,7 @@ namespace history_clusters {
- namespace {
+diff --git a/components/history_clusters/core/config.h b/components/history_clusters/core/config.h
+index 8a53746c79..afc43d62a4 100644
+--- a/components/history_clusters/core/config.h
++++ b/components/history_clusters/core/config.h
+@@ -27,8 +27,7 @@ struct Config {
+   // Journeys params.
 
- constexpr auto enabled_by_default_desktop_only =
--#if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
-     base::FEATURE_DISABLED_BY_DEFAULT;
--#else
--    base::FEATURE_ENABLED_BY_DEFAULT;
--#endif
+   // True if Journeys is enabled. Journeys is only enabled on desktop platforms.
+-  bool is_journeys_enabled_no_locale_check =
+-      !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS);
++  bool is_journeys_enabled_no_locale_check = false;
 
- }  // namespace
- 
+   // The max number of visits to use for each clustering iteration. This limits
+   // the number of visits sent to the clustering backend per batch.
 diff --git a/components/collaboration/public/pref_names.cc b/components/collaboration/public/pref_names.cc
 index 701b1adf50..af25f314c4 100644
 --- a/components/collaboration/public/pref_names.cc

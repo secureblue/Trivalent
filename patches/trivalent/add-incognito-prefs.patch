@@ -11,10 +11,10 @@ distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, e
 See the License for the specific language governing permissions and limitations under the License.
 ---
 diff --git a/chrome/browser/prefs/incognito_mode_prefs.cc b/chrome/browser/prefs/incognito_mode_prefs.cc
-index 1760e5e956..bfe44b3edd 100644
+index 2f63c16702..08ae3c5a5f 100644
 --- a/chrome/browser/prefs/incognito_mode_prefs.cc
 +++ b/chrome/browser/prefs/incognito_mode_prefs.cc
-@@ -17,6 +17,8 @@
+@@ -19,6 +19,8 @@
  #include "components/pref_registry/pref_registry_syncable.h"
  #include "components/prefs/pref_service.h"
 
@@ -23,12 +23,13 @@ index 1760e5e956..bfe44b3edd 100644
  #if BUILDFLAG(IS_WIN)
  #include "chrome/browser/win/parental_controls.h"
  #endif  // BUILDFLAG(IS_WIN)
-@@ -155,8 +157,18 @@ bool IncognitoModePrefs::ShouldLaunchIncognitoInternal(
+@@ -205,8 +207,19 @@ bool IncognitoModePrefs::ShouldLaunchIncognitoInternal(
          browser_defaults::
              kAlwaysOpenIncognitoBrowserIfStartedWithIncognitoSwitch;
    }
-+  bool incognito_launch = prefs->GetBoolean(prefs::kIncognitoLaunch) &&
-+         (prefs->GetBoolean(prefs::kIncognitoStartup) ||
++  const PrefService* pref_service = profile->GetPrefs();
++  bool incognito_launch = pref_service->GetBoolean(prefs::kIncognitoLaunch) &&
++         (pref_service->GetBoolean(prefs::kIncognitoStartup) ||
 +         StartupTabProviderImpl().
 +             HasCommandLineTabs(command_line, base::FilePath("")) ==
 +                 CommandLineTabsPresent::kYes) &&
@@ -39,7 +40,7 @@ index 1760e5e956..bfe44b3edd 100644
    bool should_use_incognito =
        forced_by_switch ||
 +      incognito_launch ||
-       GetAvailabilityInternal(prefs, DONT_CHECK_PARENTAL_CONTROLS) ==
+       GetAvailabilityInternal(profile, DONT_CHECK_PARENTAL_CONTROLS) ==
            IncognitoModeAvailability::kForced;
    return should_use_incognito &&
 diff --git a/chrome/browser/profiles/profile.cc b/chrome/browser/profiles/profile.cc
@@ -56,19 +57,19 @@ index a490fefce8c79..1b071f5c7c571 100644
        prefs::kSearchSuggestEnabled,
        true,
 diff --git a/chrome/common/pref_names.h b/chrome/common/pref_names.h
-index 32141931a58d5..93cf4c2a33d54 100644
+index 7f2ccebd7e..5e619fa2bf 100644
 --- a/chrome/common/pref_names.h
 +++ b/chrome/common/pref_names.h
-@@ -28,6 +28,12 @@ namespace prefs {
+@@ -33,6 +33,12 @@ namespace prefs {
  // *************** PROFILE PREFS ***************
  // These are attached to the user profile
- 
+
 +// Launch external links in Incognito
 +inline constexpr char kIncognitoLaunch[] = "incognito.launch_mode";
 +
 +// Start sessions in Incognito
 +inline constexpr char kIncognitoStartup[] = "incognito.startup_mode";
 +
- // A string property indicating whether default apps should be installed
- // in this profile.  Use the value "install" to enable defaults apps, or
+ // A string property indicating whether default extensions should be installed
+ // in this profile.  Use the value "install" to enable default extensions, or
  // "noinstall" to disable them.  This property is usually set in the

@@ -18,7 +18,7 @@ on:
   workflow_dispatch: # allow using non-latest cache version
     inputs:
       override_version:
-        description: 'Override version?'
+        description: "Override version?"
         type: string
         required: false
         default: ""
@@ -26,18 +26,19 @@ on:
 jobs:
   build-aarch64:
     name: Build aarch64
-    if: github.triggering_actor == 'royaloughtness'
+    if: github.actor == 'royaloughtness' && (github.triggering_actor == 'royaloughtness' || github.triggering_actor == 'runson-v3-secureblue[bot]') # zizmor: ignore[bot-conditions]
     strategy:
       fail-fast: false
     uses: ./.github/workflows/build.yml
     with:
-      arch: 'aarch64'
+      arch: "aarch64"
       override_version: ${{ inputs.override_version }}
     permissions:
       actions: read # To read the workflow path.
       id-token: write # To sign the provenance.
       contents: write # To add assets to a release.
     secrets:
+      DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
       RPM_SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

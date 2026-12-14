@@ -1,4 +1,4 @@
-Copyright 2024-2025 The Trivalent Authors
+Copyright 2024-2026 The Trivalent Authors
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -11,15 +11,15 @@ distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, e
 See the License for the specific language governing permissions and limitations under the License.
 ---
 diff --git a/chrome/browser/background/extensions/background_mode_manager.cc b/chrome/browser/background/extensions/background_mode_manager.cc
-index c7de82b5ee393..ee63ed0637067 100644
+index 390acb7688..90f16ca71d 100644
 --- a/chrome/browser/background/extensions/background_mode_manager.cc
 +++ b/chrome/browser/background/extensions/background_mode_manager.cc
-@@ -364,7 +364,7 @@ BackgroundModeManager::~BackgroundModeManager() {
- 
+@@ -358,7 +358,7 @@ BackgroundModeManager::~BackgroundModeManager() {
+
  // static
  void BackgroundModeManager::RegisterPrefs(PrefRegistrySimple* registry) {
 -  registry->RegisterBooleanPref(prefs::kBackgroundModeEnabled, true);
 +  registry->RegisterBooleanPref(prefs::kBackgroundModeEnabled, false);
- }
- 
- void BackgroundModeManager::RegisterProfile(Profile* profile) {
+ #if BUILDFLAG(IS_LINUX) && BUILDFLAG(USE_DBUS)
+   registry->RegisterBooleanPref(prefs::kBackgroundModePortalAutostartGranted,
+                                 false);

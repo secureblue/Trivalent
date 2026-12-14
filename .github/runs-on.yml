@@ -1,18 +1,27 @@
 runners:
   x86_64-runner:
     cpu: [96, 128, 192]
-    ram: [128, 144, 192, 256, 384, 512]
-    family: ["c5", "c6", "c7", "c8", "m5", "m6", "m7", "m8", "r6", "r7", "r8", "g4", "g5"]
-    spot: price-capacity-optimized
-    disk: large
-    image: ubuntu24-stepsecurity-x64
+    ram: [128, 144, 192, 256, 384, 512, 768]
+    family: ["m7", "m8"]
+    spot: capacity-optimized
+    volume: 120gb
+    image: ubuntu26-stepsecurity-x64
     ssh: false
 
   arm64-runner:
     cpu: [96, 128, 192]
-    ram: [128, 144, 192, 256, 384, 512]
-    family: ["c5", "c6", "c7", "c8", "m5", "m6", "m7", "m8", "r6", "r7", "r8", "g4", "g5"]
-    spot: price-capacity-optimized
-    disk: large
-    image: ubuntu24-stepsecurity-arm64
+    ram: [128, 144, 192, 256, 384, 512, 768]
+    family: ["m7", "m8"]
+    spot: capacity-optimized
+    volume: 120gb
+    image: ubuntu26-stepsecurity-arm64
+    ssh: false
+
+  x86_64-runner-small:
+    cpu: 2
+    ram: 4
+    family: ["t8i", "t3"]
+    spot: false
+    volume: 40gb
+    image: ubuntu26-stepsecurity-x64
     ssh: false

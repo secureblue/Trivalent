@@ -1,0 +1,1301 @@
+Copyright 2026 The Trivalent Authors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is
+distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and limitations under the License.
+---
+diff --git a/third_party/search_engines_data/resources/definitions/prepopulated_engines.json b/third_party/search_engines_data/resources/definitions/prepopulated_engines.json
+index 88df150..2aba66d 100644
+--- a/third_party/search_engines_data/resources/definitions/prepopulated_engines.json
++++ b/third_party/search_engines_data/resources/definitions/prepopulated_engines.json
+@@ -22,7 +22,7 @@
+     // use a lower number. This number is used by UMA stats and must be updated
+     // to include the full range or else not all engines will be counted in
+     // stats.
+-    "kMaxPrepopulatedEngineID": 117,
++    "kMaxPrepopulatedEngineID": 118,
+
+     // Increment this if you change the data in ways that mean users with
+     // existing data should get a new version. Otherwise, existing data may
+@@ -177,15 +177,13 @@
+       "keyword": "google.com",
+       "favicon_url": "https://www.google.com/images/branding/product/ico/googleg_alldp.ico",
+       "base_builtin_resource_id": "SEARCH_ENGINE_GOOGLE",
+-      "search_url": "{google:baseURL}search?q={searchTerms}&{google:RLZ}{google:originalQueryForSuggestion}{google:assistedQueryStats}{google:searchFieldtrialParameter}{google:language}{google:prefetchSource}{google:searchClient}{google:sourceId}{google:searchSource}{google:contextualSearchVersion}ie={inputEncoding}",
+-      "suggest_url": "{google:baseSuggestURL}{google:suggestPath}?{google:searchFieldtrialParameter}client={google:suggestClient}&gs_ri={google:suggestRid}&xssi=t&q={searchTerms}&{google:inputType}{google:omniboxFocusType}{google:cursorPosition}{google:currentPageUrl}{google:pageClassification}{google:clientCacheTimeToLive}{google:searchVersion}{google:sessionToken}{google:prefetchQuery}sugkey={google:suggestAPIKeyParameter}",
++      "search_url": "{google:baseURL}search?q={searchTerms}&ie={inputEncoding}",
++      "suggest_url": "{google:baseSuggestURL}{google:suggestPath}?xssi=t&q={searchTerms}",
+       "image_url": "{google:baseSearchByImageURL}upload",
+       "image_translate_url": "{google:baseSearchByImageURL}upload?filtertype=tr&{imageTranslateSourceLocale}{imageTranslateTargetLocale}",
+-      "contextual_search_url": "{google:baseURL}_/contextualsearch?{google:contextualSearchVersion}{google:contextualSearchContextData}",
+       "image_url_post_params": "encoded_image={google:imageThumbnail},image_url={google:imageURL},sbisrc={google:imageSearchSource},original_width={google:imageOriginalWidth},original_height={google:imageOriginalHeight},processed_image_dimensions={google:processedImageDimensions}",
+       "image_translate_source_language_param_key": "sourcelang",
+       "image_translate_target_language_param_key": "targetlang",
+-      "search_intent_params": ["si", "gs_ssp", "udm"],
+       "alternate_urls": [
+         "{google:baseURL}#q={searchTerms}",
+         "{google:baseURL}search#q={searchTerms}",
+@@ -194,11 +192,24 @@
+         "{google:baseURL}s?q={searchTerms}"
+       ],
+       "type": "SEARCH_ENGINE_GOOGLE",
+-      "preconnect_to_search_url" : "ALLOWED",
+-      "prefetch_likely_navigations" : "ALLOWED",
+-      "send_x_geo_header": true,
+       "id": 1
+     },
++
++    "googleweb": {
++      "name": "Google (No AI)",
++      "keyword": "google",
++      "favicon_url": "https://www.google.com/images/branding/product/ico/googleg_alldp.ico",
++      "base_builtin_resource_id": "SEARCH_ENGINE_GOOGLE",
++      "search_url": "{google:baseURL}search?q={searchTerms}&ie={inputEncoding}&udm=14",
++      "suggest_url": "{google:baseSuggestURL}{google:suggestPath}?xssi=t&q={searchTerms}",
++      "image_url": "{google:baseSearchByImageURL}upload",
++      "image_translate_url": "{google:baseSearchByImageURL}upload?filtertype=tr&{imageTranslateSourceLocale}{imageTranslateTargetLocale}",
++      "image_url_post_params": "encoded_image={google:imageThumbnail},image_url={google:imageURL},sbisrc={google:imageSearchSource},original_width={google:imageOriginalWidth},originl_height={google:imageOriginalHeight},processed_image_dimensions={google:processedImageDimensions}",
++      "image_translate_source_language_param_key": "sourcelang",
++      "image_translate_target_language_param_key": "targetlang",
++      "type": "SEARCH_ENGINE_GOOGLE",
++      "id": 117
++    },
+ 
+     "info_com": {
+       "name": "Info.com",
+diff --git a/third_party/search_engines_data/resources/definitions/regional_settings.json b/third_party/search_engines_data/resources/definitions/regional_settings.json
+index ef6d399..ff7aef8 100644
+--- a/third_party/search_engines_data/resources/definitions/regional_settings.json
++++ b/third_party/search_engines_data/resources/definitions/regional_settings.json
+@@ -132,6 +132,8 @@
+   "elements": {
+     "AE": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -141,6 +143,8 @@
+     },
+     "AF": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -150,6 +154,8 @@
+     },
+     "AL": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&yep",
+@@ -159,6 +165,8 @@
+     },
+     "AM": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yandex_ru",
+         "&brave",
+@@ -168,6 +176,8 @@
+     },
+     "AO": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -177,6 +187,8 @@
+     },
+     "AR": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -186,6 +198,8 @@
+     },
+     "AT": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -198,6 +212,8 @@
+     },
+     "AU": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -207,6 +223,8 @@
+     },
+     "AZ": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yandex_ru",
+         "&brave",
+@@ -216,6 +234,8 @@
+     },
+     "BA": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yep",
+         "&brave",
+@@ -225,6 +245,8 @@
+     },
+     "BD": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -234,6 +256,8 @@
+     },
+     "BE": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -246,6 +270,8 @@
+     },
+     "BF": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -255,6 +281,8 @@
+     },
+     "BG": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&perplexity",
+@@ -267,6 +295,8 @@
+     },
+     "BJ": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -276,6 +306,8 @@
+     },
+     "BO": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -285,6 +317,8 @@
+     },
+     "BR": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -294,6 +328,8 @@
+     },
+     "BY": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yandex_by",
+         "&bing",
+@@ -303,6 +339,8 @@
+     },
+     "CA": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -312,6 +350,8 @@
+     },
+     "CD": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -321,6 +361,8 @@
+     },
+     "CG": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -330,6 +372,8 @@
+     },
+     "CH": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -339,6 +383,8 @@
+     },
+     "CI": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -348,6 +394,8 @@
+     },
+     "CL": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -357,6 +405,8 @@
+     },
+     "CM": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -366,15 +416,19 @@
+     },
+     "CN": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
++        "&google",
+         "&baidu",
+         "&bing",
+         "&sogou",
+-        "&so_360",
+-        "&google"
++        "&so_360"
+       ]
+     },
+     "CO": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -384,6 +438,8 @@
+     },
+     "CR": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -393,6 +449,8 @@
+     },
+     "CU": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -402,6 +460,8 @@
+     },
+     "CY": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&perplexity",
+@@ -414,6 +474,8 @@
+     },
+     "CZ": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&seznam",
+         "&brave",
+@@ -426,18 +488,21 @@
+     },
+     "DE": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&duckduckgo",
+         "&brave",
+         "&ecosia",
+         "&perplexity",
+         "&bing",
+-        "&startpage",
+         "&yahoo_de"
+       ]
+     },
+     "DK": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -450,6 +515,8 @@
+     },
+     "DO": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -459,6 +526,8 @@
+     },
+     "DZ": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -468,6 +537,8 @@
+     },
+     "EC": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -477,6 +548,8 @@
+     },
+     "EE": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -489,6 +562,8 @@
+     },
+     "EG": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -498,6 +573,8 @@
+     },
+     "ES": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&perplexity",
+@@ -510,6 +587,8 @@
+     },
+     "ET": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -519,6 +598,8 @@
+     },
+     "FI": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -531,6 +612,8 @@
+     },
+     "FR": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&ecosia",
+@@ -543,6 +626,8 @@
+     },
+     "GB": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&duckduckgo",
+         "&brave",
+@@ -552,6 +637,8 @@
+     },
+     "GE": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yandex_com",
+         "&brave",
+@@ -561,6 +648,8 @@
+     },
+     "GH": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -570,6 +659,8 @@
+     },
+     "GM": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&duckduckgo",
+@@ -579,6 +670,8 @@
+     },
+     "GN": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&duckduckgo",
+@@ -588,6 +681,8 @@
+     },
+     "GR": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&perplexity",
+@@ -600,6 +695,8 @@
+     },
+     "GT": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -609,6 +706,8 @@
+     },
+     "HK": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&baidu",
+         "&brave",
+@@ -618,6 +717,8 @@
+     },
+     "HN": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -627,6 +728,8 @@
+     },
+     "HR": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&perplexity",
+@@ -639,6 +742,8 @@
+     },
+     "HU": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&perplexity",
+@@ -651,6 +756,8 @@
+     },
+     "ID": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -660,6 +767,8 @@
+     },
+     "IE": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&duckduckgo",
+         "&brave",
+@@ -672,6 +781,8 @@
+     },
+     "IL": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -681,6 +792,8 @@
+     },
+     "IN": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -690,6 +803,8 @@
+     },
+     "IQ": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -699,6 +814,8 @@
+     },
+     "IR": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -708,6 +825,8 @@
+     },
+     "IS": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&duckduckgo",
+         "&brave",
+@@ -720,6 +839,8 @@
+     },
+     "IT": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&perplexity",
+@@ -732,6 +853,8 @@
+     },
+     "JO": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -741,6 +864,8 @@
+     },
+     "JP": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yahoo_jp",
+         "&perplexity",
+@@ -750,6 +875,8 @@
+     },
+     "KE": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -759,6 +886,8 @@
+     },
+     "KG": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yandex_ru",
+         "&brave",
+@@ -768,6 +897,8 @@
+     },
+     "KH": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -777,6 +908,8 @@
+     },
+     "KR": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&naver",
+         "&daum",
+@@ -786,6 +919,8 @@
+     },
+     "KZ": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yandex_kz",
+         "&brave",
+@@ -795,6 +930,8 @@
+     },
+     "LA": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -804,6 +941,8 @@
+     },
+     "LB": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -813,18 +952,21 @@
+     },
+     "LI": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&duckduckgo",
+         "&brave",
+         "&ecosia",
+         "&perplexity",
+         "&bing",
+-        "&startpage",
+         "&qwant"
+       ]
+     },
+     "LK": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -834,6 +976,8 @@
+     },
+     "LT": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -846,6 +990,8 @@
+     },
+     "LU": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -858,6 +1004,8 @@
+     },
+     "LV": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -870,6 +1018,8 @@
+     },
+     "LY": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -879,6 +1029,8 @@
+     },
+     "MA": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -888,6 +1040,8 @@
+     },
+     "MD": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yandex_ru",
+         "&brave",
+@@ -897,6 +1051,8 @@
+     },
+     "ME": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yep",
+         "&brave",
+@@ -906,6 +1062,8 @@
+     },
+     "MG": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -915,6 +1073,8 @@
+     },
+     "MK": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yep",
+         "&brave",
+@@ -924,6 +1084,8 @@
+     },
+     "ML": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&duckduckgo",
+@@ -933,6 +1095,8 @@
+     },
+     "MM": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -942,6 +1106,8 @@
+     },
+     "MN": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&naver",
+@@ -951,6 +1117,8 @@
+     },
+     "MO": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&baidu",
+         "&brave",
+@@ -960,6 +1128,8 @@
+     },
+     "MT": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -972,6 +1142,8 @@
+     },
+     "MX": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -981,6 +1153,8 @@
+     },
+     "MY": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -990,6 +1164,8 @@
+     },
+     "MZ": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -999,6 +1175,8 @@
+     },
+     "NE": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -1008,6 +1186,8 @@
+     },
+     "NG": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -1017,6 +1197,8 @@
+     },
+     "NL": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&duckduckgo",
+         "&brave",
+@@ -1029,6 +1211,8 @@
+     },
+     "NO": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&duckduckgo",
+         "&brave",
+@@ -1041,6 +1225,8 @@
+     },
+     "NP": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -1050,6 +1236,8 @@
+     },
+     "NZ": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -1059,6 +1247,8 @@
+     },
+     "PE": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -1068,6 +1258,8 @@
+     },
+     "PH": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -1077,6 +1269,8 @@
+     },
+     "PK": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -1086,6 +1280,8 @@
+     },
+     "PL": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&perplexity",
+@@ -1098,6 +1294,8 @@
+     },
+     "PT": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&perplexity",
+@@ -1110,6 +1308,8 @@
+     },
+     "RO": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&perplexity",
+@@ -1122,6 +1322,8 @@
+     },
+     "RS": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&yep",
+@@ -1131,6 +1333,8 @@
+     },
+     "RU": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yandex_ru",
+         "&duckduckgo",
+@@ -1140,6 +1344,8 @@
+     },
+     "SA": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -1149,6 +1355,8 @@
+     },
+     "SD": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -1158,6 +1366,8 @@
+     },
+     "SE": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&duckduckgo",
+         "&brave",
+@@ -1170,6 +1380,8 @@
+     },
+     "SG": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&baidu",
+@@ -1179,6 +1391,8 @@
+     },
+     "SI": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&duckduckgo",
+@@ -1191,6 +1405,8 @@
+     },
+     "SK": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&perplexity",
+@@ -1203,6 +1419,8 @@
+     },
+     "SL": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -1212,6 +1430,8 @@
+     },
+     "SN": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -1221,6 +1441,8 @@
+     },
+     "SO": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -1230,6 +1452,8 @@
+     },
+     "SV": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -1239,6 +1463,8 @@
+     },
+     "TD": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -1248,6 +1474,8 @@
+     },
+     "TG": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -1257,6 +1485,8 @@
+     },
+     "TH": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -1266,6 +1496,8 @@
+     },
+     "TJ": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yandex_ru",
+         "&brave",
+@@ -1275,6 +1507,8 @@
+     },
+     "TM": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yandex_ru",
+         "&brave",
+@@ -1284,6 +1518,8 @@
+     },
+     "TN": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -1293,6 +1529,8 @@
+     },
+     "TR": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yandex_tr",
+         "&brave",
+@@ -1302,6 +1540,8 @@
+     },
+     "TW": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&baidu",
+@@ -1311,6 +1551,8 @@
+     },
+     "TZ": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -1320,6 +1562,8 @@
+     },
+     "UA": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yandex_ru",
+         "&brave",
+@@ -1329,6 +1573,8 @@
+     },
+     "UG": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -1338,6 +1584,8 @@
+     },
+     "US": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&duckduckgo",
+         "&brave",
+@@ -1347,6 +1595,8 @@
+     },
+     "UY": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -1356,6 +1606,8 @@
+     },
+     "UZ": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yandex_ru",
+         "&brave",
+@@ -1365,6 +1617,8 @@
+     },
+     "VE": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -1374,6 +1628,8 @@
+     },
+     "VN": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&coccoc",
+         "&brave",
+@@ -1383,6 +1639,8 @@
+     },
+     "XK": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&yep",
+         "&brave",
+@@ -1392,6 +1650,8 @@
+     },
+     "YE": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -1401,6 +1661,8 @@
+     },
+     "ZA": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&brave",
+         "&bing",
+@@ -1410,6 +1672,8 @@
+     },
+     "ZW": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&brave",
+@@ -1419,10 +1683,12 @@
+     },
+     "ZZ": {
+       "search_engines": [
++        "&startpage",
++        "&googleweb",
+         "&google",
+         "&bing",
+         "&yahoo"
+       ]
+     }
+   }
+-}
+\ No newline at end of file
++}

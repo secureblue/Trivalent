@@ -11,12 +11,12 @@ distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, e
 See the License for the specific language governing permissions and limitations under the License.
 ---
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 900df063b86fa..8ac0084983784 100644
+index 565bd580ba..583d5bf840 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -1520,7 +1520,7 @@ void ChromeContentBrowserClient::RegisterProfilePrefs(
+@@ -1737,7 +1737,7 @@ void ChromeContentBrowserClient::RegisterProfilePrefs(
+   registry->RegisterBooleanPref(
        prefs::kServiceWorkerToControlSrcdocIframeEnabled, true);
-   registry->RegisterBooleanPref(prefs::kReduceAcceptLanguageEnabled, true);
    registry->RegisterBooleanPref(policy::policy_prefs::kBuiltInAIAPIsEnabled,
 -                                true);
 +                                false);
@@ -54,30 +54,20 @@ index 5d4e803be9693..1609d4291c53e 100644
    registry->RegisterIntegerPref(
        prefs::kDevToolsGoogleDeveloperProgramProfileAvailability,
        /* enabled */ 0);
-diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 2c7878aec4a53..02cb255a30814 100644
---- a/chrome/browser/prefs/browser_prefs.cc
-+++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2095,7 +2095,7 @@ void RegisterScreenshotPrefs(PrefRegistrySimple* registry) {
- }
- 
- void RegisterGeminiSettingsPrefs(user_prefs::PrefRegistrySyncable* registry) {
--  registry->RegisterIntegerPref(prefs::kGeminiSettings, 0);
-+  registry->RegisterIntegerPref(prefs::kGeminiSettings, 1);
- }
- 
  #if BUILDFLAG(IS_CHROMEOS)
 diff --git a/components/omnibox/browser/aim_eligibility_service.cc b/components/omnibox/browser/aim_eligibility_service.cc
-index ddb0d6c099..872eafd703 100644
+index 0d6ba3f732..ae7a276660 100644
 --- a/components/omnibox/browser/aim_eligibility_service.cc
 +++ b/components/omnibox/browser/aim_eligibility_service.cc
-@@ -252,8 +252,7 @@ bool AimEligibilityService::GenericKillSwitchFeatureCheck(
- // static
- void AimEligibilityService::RegisterProfilePrefs(PrefRegistrySimple* registry) {
-   registry->RegisterStringPref(kResponsePrefName, "");
--  registry->RegisterIntegerPref(omnibox::kAIModeSettings,
+@@ -258,9 +258,9 @@ void AimEligibilityService::RegisterProfilePrefs(PrefRegistrySimple* registry) {
+   registry->RegisterBooleanPref(kManualOverridePrefName, false);
+   registry->RegisterTimePref(kManualOverrideTimestampPrefName, base::Time());
+   registry->RegisterIntegerPref(omnibox::kAIModeSettings,
 -                                kAiModeAllowedDefault);
-+  registry->RegisterIntegerPref(omnibox::kAIModeSettings, 1);
++                                1);
+   registry->RegisterIntegerPref(omnibox::kThirdPartyAiChatSettings,
+-                                kAiModeAllowedDefault);
++                                1);
  }
 
  // static
@@ -95,77 +85,84 @@ index 014e4ad46ec9e..088c44bac95af 100644
  BASE_FEATURE(kAimServerEligibilityEnabled, base::FEATURE_ENABLED_BY_DEFAULT);
  
 diff --git a/components/omnibox/common/omnibox_features.cc b/components/omnibox/common/omnibox_features.cc
-index 32155a1750..8aed226d7e 100644
+index bbd4290959..cda52bcacc 100644
 --- a/components/omnibox/common/omnibox_features.cc
 +++ b/components/omnibox/common/omnibox_features.cc
-@@ -170,7 +170,7 @@ BASE_FEATURE(kAndroidDesktopAimGate, DISABLED);
- 
- // Whether the AI Mode entrypoint is shown in the Omnibox as a RHS button. Only
- // used on desktop platforms.
--BASE_FEATURE(kAiModeOmniboxEntryPoint, ENABLED);
-+BASE_FEATURE(kAiModeOmniboxEntryPoint, DISABLED);
- 
- // Hides the AIM entrypoint in the Omnibox when user input is in progress. Only
- // used on desktop platforms.
-@@ -264,7 +264,7 @@ BASE_FEATURE(kOmniboxTouchDownTriggerForPrefetch, enable_if(IS_ANDROID));
+@@ -300,7 +300,7 @@ BASE_FEATURE(kOmniboxTouchDownTriggerForPrefetch, enable_if(IS_ANDROID));
  BASE_FEATURE(kOmniboxSiteSearch, DISABLED);
- 
+
  // Enables additional site search providers for the Site search Starter Pack.
 -BASE_FEATURE(kStarterPackExpansion, enable_if(!IS_IOS));
 +BASE_FEATURE(kStarterPackExpansion, DISABLED);
- 
+
  // Enables an informational IPH message at the bottom of the Omnibox directing
  // users to certain starter pack engines.
 diff --git a/components/optimization_guide/core/feature_registry/enterprise_policy_registry.cc b/components/optimization_guide/core/feature_registry/enterprise_policy_registry.cc
-index c5ceac4713a5b..a25847ee6022d 100644
+index 69add19641..5fe7131509 100644
 --- a/components/optimization_guide/core/feature_registry/enterprise_policy_registry.cc
 +++ b/components/optimization_guide/core/feature_registry/enterprise_policy_registry.cc
-@@ -59,7 +59,7 @@ void EnterprisePolicyRegistry::RegisterProfilePrefs(
+@@ -53,7 +53,7 @@ void EnterprisePolicyRegistry::RegisterProfilePrefs(
+     PrefRegistrySimple* registry) {
+   for (const EnterprisePolicyPref& policy : enterprise_policies_) {
      registry->RegisterIntegerPref(
-         policy.name(),
-         static_cast<int>(model_execution::prefs::
--                             ModelExecutionEnterprisePolicyValue::kAllow),
-+                             ModelExecutionEnterprisePolicyValue::kDisable),
+-        policy.name(), static_cast<int>(EnterprisePolicyValue::kAllow),
++        policy.name(), static_cast<int>(EnterprisePolicyValue::kDisable),
          PrefRegistry::LOSSY_PREF);
    }
    // From that point on, it's too late to modify the registry as the prefs
+diff --git a/chrome/browser/glic/glic_pref_names.cc b/chrome/browser/glic/glic_pref_names.cc
+index a38032123d..a8d891ab45 100644
+--- a/chrome/browser/glic/glic_pref_names.cc
++++ b/chrome/browser/glic/glic_pref_names.cc
+@@ -122,7 +122,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+
+   registry->RegisterIntegerPref(
+       prefs::kGlicActuationOnWeb,
+-      std::to_underlying(GetGlicActuationOnWebPolicyState()));
++      1);
+
+   registry->RegisterIntegerPref(
+       prefs::kGlicFileUploadAllowed,
+diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index 1317d71ce1..31249ee199 100644
+--- a/chrome/browser/prefs/browser_prefs.cc
++++ b/chrome/browser/prefs/browser_prefs.cc
+@@ -2284,7 +2284,7 @@ void RegisterScreenshotPrefs(PrefRegistrySimple* registry) {
+ }
+
+ void RegisterGeminiSettingsPrefs(user_prefs::PrefRegistrySyncable* registry) {
+-  registry->RegisterIntegerPref(optimization_guide::prefs::kGeminiSettings, 0);
++  registry->RegisterIntegerPref(optimization_guide::prefs::kGeminiSettings, 1);
+ }
+
+ #if BUILDFLAG(IS_CHROMEOS)
 diff --git a/components/contextual_search/contextual_search_service.cc b/components/contextual_search/contextual_search_service.cc
-index 3a07c761e3..dd1a14ffa3 100644
+index d38f101331..d6bf7766ec 100644
 --- a/components/contextual_search/contextual_search_service.cc
 +++ b/components/contextual_search/contextual_search_service.cc
-@@ -65,7 +65,8 @@ void ContextualSearchService::RegisterProfilePrefs(
+@@ -68,7 +68,8 @@ void ContextualSearchService::RegisterProfilePrefs(
      PrefRegistrySimple* registry) {
    registry->RegisterIntegerPref(
        kSearchContentSharingSettings,
 -      static_cast<int>(kSearchContentSharingAllowedDefault));
 +      static_cast<int>(contextual_search::
 +                       SearchContentSharingSettingsValue::kDisabled));
-   registry->RegisterBooleanPref(
-       kDriveDisclaimerAccepted, false,
+   registry->RegisterIntegerPref(
+       kDriveConsentState, static_cast<int>(DriveConsentState::kRestricted),
        user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
-diff --git a/components/optimization_guide/core/model_execution/model_execution_prefs.cc b/components/optimization_guide/core/model_execution/model_execution_prefs.cc
-index c01de2e0f7..b37b6254e2 100644
---- a/components/optimization_guide/core/model_execution/model_execution_prefs.cc
-+++ b/components/optimization_guide/core/model_execution/model_execution_prefs.cc
-@@ -124,7 +124,7 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
-   registry->RegisterInt64Pref(localstate::kModelQualityLoggingClientId, 0,
-                               PrefRegistry::LOSSY_PREF);
+diff --git a/components/optimization_guide/core/model_execution/on_device_prefs.cc b/components/optimization_guide/core/model_execution/on_device_prefs.cc
+index 5a0bdb7d30..e03d260d11 100644
+--- a/components/optimization_guide/core/model_execution/on_device_prefs.cc
++++ b/components/optimization_guide/core/model_execution/on_device_prefs.cc
+@@ -89,9 +89,9 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
+   registry->RegisterDictionaryPref(localstate::kOnDeviceModelValidationResult);
+   registry->RegisterDictionaryPref(localstate::kLastUsageByFeature);
    registry->RegisterIntegerPref(
 -      localstate::kGenAILocalFoundationalModelEnterprisePolicySettings, 0);
 +      localstate::kGenAILocalFoundationalModelEnterprisePolicySettings, 1);
    registry->RegisterBooleanPref(localstate::kOnDeviceAiUserSettingsEnabled,
-                                 true);
-   registry->RegisterDictionaryPref(localstate::kManifestAssetLedger);
-diff --git a/chrome/browser/glic/glic_pref_names.cc b/chrome/browser/glic/glic_pref_names.cc
-index 128e61fe32..12e021e73c 100644
---- a/chrome/browser/glic/glic_pref_names.cc
-+++ b/chrome/browser/glic/glic_pref_names.cc
-@@ -70,7 +70,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
- 
-   registry->RegisterIntegerPref(
-       prefs::kGlicActuationOnWeb,
--      std::to_underlying(GetGlicActuationOnWebPolicyState()));
-+      1);
- 
-   registry->RegisterListPref(prefs::kGlicActuationOnWebAllowedForURLs);
-   registry->RegisterListPref(prefs::kGlicActuationOnWebBlockedForURLs);
+-                                true);
++                                false);
+   registry->RegisterBooleanPref(
+       localstate::kOnDeviceAiAutoRemoveUnusedModelsEnabled, true);
+   registry->RegisterBooleanPref(localstate::kEmbeddingApiModelDownloadEligible,

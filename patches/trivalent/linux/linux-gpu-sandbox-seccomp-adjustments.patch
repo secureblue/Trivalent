@@ -1,0 +1,149 @@
+Copyright 2026 The Trivalent Authors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is
+distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and limitations under the License.
+---
+diff --git a/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc b/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc
+index 88e6b30e29..99ea7cc399 100644
+--- a/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc
++++ b/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc
+@@ -324,6 +324,9 @@ ResultExpr RestrictFcntlCommands() {
+               F_SETLKW,
+               F_GETLK,
+               F_DUPFD,
++#if defined(__x86_64__)
++              F_DUPFD_QUERY,
++#endif
+               F_DUPFD_CLOEXEC},
+              Allow())
+       .Case(F_SETFL,
+diff --git a/sandbox/policy/linux/bpf_cros_amd_gpu_policy_linux.cc b/sandbox/policy/linux/bpf_cros_amd_gpu_policy_linux.cc
+index 1ea2f0f6be..b70fa8041b 100644
+--- a/sandbox/policy/linux/bpf_cros_amd_gpu_policy_linux.cc
++++ b/sandbox/policy/linux/bpf_cros_amd_gpu_policy_linux.cc
+@@ -37,8 +37,6 @@ ResultExpr CrosAmdGpuProcessPolicy::EvaluateSyscall(int sysno) const {
+   switch (sysno) {
+     case __NR_sched_setaffinity:
+     case __NR_sched_setscheduler:
+-    case __NR_sysinfo:
+-    case __NR_uname:
+ #if !defined(__aarch64__)
+     case __NR_readlink:
+     case __NR_stat:
+diff --git a/sandbox/policy/linux/bpf_cros_nvidia_gpu_policy_linux.cc b/sandbox/policy/linux/bpf_cros_nvidia_gpu_policy_linux.cc
+index c4e4614eb8..8b2bf9aadf 100644
+--- a/sandbox/policy/linux/bpf_cros_nvidia_gpu_policy_linux.cc
++++ b/sandbox/policy/linux/bpf_cros_nvidia_gpu_policy_linux.cc
+@@ -3,6 +3,8 @@
+ // found in the LICENSE file.
+ 
+ #include "sandbox/policy/linux/bpf_cros_nvidia_gpu_policy_linux.h"
++#include "sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.h"
++#include <sys/mman.h>
+ 
+ // Define these so that unistd.h pulls in needed symbols.
+ #if !defined(__ARCH_WANT_SYSCALL_NO_AT) || \
+@@ -30,6 +32,15 @@ ResultExpr CrosNvidiaGpuProcessPolicy::EvaluateSyscall(int sysno) const {
+   switch (sysno) {
+     case __NR_sched_setscheduler:
+       return Allow();
++    case __NR_mprotect:
++      return RestrictMprotectFlags();
++#if defined(__x86_64__)
++    case __NR_mmap:
++      return RestrictMmapFlags(MAP_EXECUTABLE | MAP_32BIT);
++#endif
++    case __NR_memfd_create:
++      // TODO(crbug.com/442771181)
++      return RestrictMemfdCreateWithExecMappings();
+     default:
+       return GpuProcessPolicy::EvaluateSyscall(sysno);
+   }
+diff --git a/sandbox/policy/linux/bpf_gpu_policy_linux.cc b/sandbox/policy/linux/bpf_gpu_policy_linux.cc
+index 6e37286d75..2eba5aeb63 100644
+--- a/sandbox/policy/linux/bpf_gpu_policy_linux.cc
++++ b/sandbox/policy/linux/bpf_gpu_policy_linux.cc
+@@ -54,22 +54,7 @@ ResultExpr GpuProcessPolicy::EvaluateSyscall(int sysno) const {
+       return Error(ENOSYS);
+ #if !BUILDFLAG(IS_CHROMEOS)
+     case __NR_fallocate:
+-      return Allow();
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+-    case __NR_fcntl: {
+-      // The Nvidia driver uses flags not in the baseline policy
+-      // fcntl(fd, F_ADD_SEALS, F_SEAL_SEAL | F_SEAL_SHRINK | F_SEAL_GROW)
+-      // https://crbug.com/1128175
+-      const Arg<unsigned int> cmd(1);
+-      const Arg<unsigned long> arg(2);
+-
+-      const unsigned long kAllowedMask =
+-          F_SEAL_SEAL | F_SEAL_SHRINK | F_SEAL_GROW;
+-      BoolExpr add_seals =
+-          AllOf(cmd == F_ADD_SEALS, (arg & ~kAllowedMask) == 0);
+-
+-      return If(add_seals, Allow()).Else(BPFBasePolicy::EvaluateSyscall(sysno));
+-    }
+     case __NR_fdatasync:
+     case __NR_ftruncate:
+ #if defined(__i386__) || defined(__arm__) || \
+@@ -82,29 +67,13 @@ ResultExpr GpuProcessPolicy::EvaluateSyscall(int sysno) const {
+     case __NR_getdents64:
+     case __NR_ioctl:
+       return Allow();
+-#if defined(__i386__) || defined(__x86_64__) || defined(__mips__)
+-    // The Nvidia driver uses flags not in the baseline policy
+-    // (MAP_LOCKED | MAP_EXECUTABLE | MAP_32BIT)
+-    // TODO(crbug.com/502376419): Use SyscallSets::IsMmap() and
+-    // RestrictMmapFlags() with extra_allowed_mask instead of Allow().
+-    case __NR_mmap:
+-      return Allow();
+-#endif
+-    // We also hit this on the linux_chromeos bot but don't yet know what
+-    // weird flags were involved.
+-    case __NR_mprotect:
+-      return Allow();
+-    // XNNPACK needs mremap when building weight caches.
+     case __NR_mremap:
+       if (mremap_policy_ == MremapPolicy::kAllow) {
+         return RestrictMremapFlagsForODML();
+       }
+       break;
+-    // TODO(jln): restrict prctl.
+-    case __NR_prctl:
+     case __NR_pwrite64:
+     case __NR_sysinfo:
+-    case __NR_uname:  // https://crbug.com/1075934
+       return Allow();
+     case __NR_sched_setaffinity:
+       return RestrictSchedTarget(GetPolicyPid(), sysno);
+@@ -121,10 +90,6 @@ ResultExpr GpuProcessPolicy::EvaluateSyscall(int sysno) const {
+     }
+     case __NR_prlimit64:
+       return RestrictPrlimit64(GetPolicyPid());
+-    case __NR_memfd_create:
+-      // TODO(crbug.com/442771181): Only nvidia drivers seems to use this. Maybe
+-      // scope this allowance to only nvidia drivers.
+-      return RestrictMemfdCreateWithExecMappings();
+     default:
+       break;
+   }
+diff --git a/sandbox/policy/linux/sandbox_seccomp_bpf_linux.cc b/sandbox/policy/linux/sandbox_seccomp_bpf_linux.cc
+index 73bf31cb28..b198172a9d 100644
+--- a/sandbox/policy/linux/sandbox_seccomp_bpf_linux.cc
++++ b/sandbox/policy/linux/sandbox_seccomp_bpf_linux.cc
+@@ -121,7 +121,7 @@ inline bool IsArchitectureArm() {
+ std::unique_ptr<BPFBasePolicy> GetGpuProcessSandbox(
+     const SandboxSeccompBPF::Options& options,
+     MremapPolicy mremap_policy) {
+-  if (IsChromeOS() || UseChromecastSandboxAllowlist()) {
++  if (true) {
+     if (IsArchitectureArm()) {
+       return std::make_unique<CrosArmGpuProcessPolicy>(
+           mremap_policy, base::CommandLine::ForCurrentProcess()->HasSwitch(
