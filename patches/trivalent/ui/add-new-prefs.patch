@@ -22,7 +22,7 @@ index ab19b6cb94e9d..b9f99abf97a1c 100644
 +  (*s_allowlist)[::prefs::kWebRTCIPHandlingPolicy] =
 +      settings_api::PrefType::kString;
 +  (*s_allowlist)[::prefs::kCrossOriginReferrerPolicy] =
-+      settings_api::PrefType::kInteger;
++      settings_api::PrefType::kNumber;
 +  (*s_allowlist)[::prefs::kPrintingEnabled] =
 +      settings_api::PrefType::kBoolean;
 +  (*s_allowlist)[::prefs::kDisable3DAPIs] =
