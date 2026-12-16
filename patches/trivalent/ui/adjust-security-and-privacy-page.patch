@@ -76,6 +76,18 @@ index cf9a23f5e9..d406995559 100644
 +        label="$i18n{disable3dApisLabel}"
 +        sub-label="$i18n{disable3dApisDesc}">
 +      </settings-toggle-button>
++<if expr="is_linux or is_win">
++      <settings-toggle-button class="cr-row"
++        pref-key="net.network_service_sandbox"
++        label="$i18n{netServSandboxLabel}"
++        sub-label="$i18n{netServSandboxDesc}">
++      </settings-toggle-button>
++</if>
++      <settings-toggle-button class="cr-row"
++        pref-key="extensions.disabled"
++        label="$i18n{disableExtensionsLabel}"
++        sub-label="$i18n{disableExtensionsDesc}">
++      </settings-toggle-button>
 +      <div class="cr-row">
 +        <div id="dropdownLabel" class="flex cr-padded-text" aria-hidden="true">
 +          $i18n{webrtcHandlingPolicyLabel}
@@ -96,18 +108,6 @@ index cf9a23f5e9..d406995559 100644
 +          .menuOptions="${this.referrerOptions_}">
 +        </settings-dropdown-menu>
 +      </div>
-+<if expr="is_linux or is_win">
-+      <settings-toggle-button class="cr-row"
-+        pref-key="net.network_service_sandbox"
-+        label="$i18n{netServSandboxLabel}"
-+        sub-label="$i18n{netServSandboxDesc}">
-+      </settings-toggle-button>
-+</if>
-+      <settings-toggle-button class="cr-row"
-+        pref-key="extensions.disabled"
-+        label="$i18n{disableExtensionsLabel}"
-+        sub-label="$i18n{disableExtensionsDesc}">
-+      </settings-toggle-button>
 +    </div>
  </settings-subpage>
  <!--_html_template_end_-->`;
