@@ -11,16 +11,19 @@ distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, e
 See the License for the specific language governing permissions and limitations under the License.
 ---
 diff --git a/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts b/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
-index cf9a23f5e9..d406995559 100644
+index 19048e96e0..0765a2ab4f 100644
 --- a/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
-@@ -10,10 +10,15 @@ import type {SettingsSecurityPageElement} from './security_page.js';
- 
+@@ -10,10 +10,18 @@ import type {SettingsSecurityPageElement} from './security_page.js';
+
  export function getHtml(this: SettingsSecurityPageElement) {
    return html`<!--_html_template_start_-->
 -<settings-subpage page-title="$i18n{securityPageTitle}"
 +<style>
-+  #dropdownLabel {
++  #webrtcLabel {
++    flex: 1;
++  }
++  #referrerLabel {
 +    flex: 1;
 +  }
 +</style>
@@ -32,7 +35,7 @@ index cf9a23f5e9..d406995559 100644
      <h2 class="cr-title-text">$i18n{safeBrowsingSectionLabel}</h2>
      <settings-radio-group id="safeBrowsingRadioGroup" no-set-pref
          pref-key="generated.safe_browsing"
-@@ -164,9 +169,10 @@ export function getHtml(this: SettingsSecurityPageElement) {
+@@ -164,9 +172,10 @@ export function getHtml(this: SettingsSecurityPageElement) {
      </div>
    ` : ''}
    <div class="cr-row first">
@@ -44,15 +47,15 @@ index cf9a23f5e9..d406995559 100644
        label="$i18n{passwordsLeakDetectionLabel}"
        pref-key="generated.password_leak_detection"
        sub-label="${this.getPasswordsLeakToggleSubLabel_()}">
-@@ -216,6 +222,7 @@ export function getHtml(this: SettingsSecurityPageElement) {
+@@ -220,6 +229,7 @@ export function getHtml(this: SettingsSecurityPageElement) {
        @click="${this.onManageCertificatesClick_}" external>
    </cr-link-row>
- 
+
 +<if expr="not is_linux and is_linux">
    <cr-link-row id="advancedProtectionProgramLink" class="hr"
        label="$i18n{advancedProtectionProgramTitle}"
        sub-label="$i18n{advancedProtectionProgramDesc}"
-@@ -229,6 +236,59 @@ export function getHtml(this: SettingsSecurityPageElement) {
+@@ -233,6 +243,59 @@ export function getHtml(this: SettingsSecurityPageElement) {
          @close="${this.onDisableSafebrowsingDialogClose_}">
      </settings-simple-confirmation-dialog>
    ` : ''}
@@ -89,7 +92,7 @@ index cf9a23f5e9..d406995559 100644
 +        sub-label="$i18n{disableExtensionsDesc}">
 +      </settings-toggle-button>
 +      <div class="cr-row">
-+        <div id="dropdownLabel" class="flex cr-padded-text" aria-hidden="true">
++        <div id="webrtcLabel" class="flex cr-padded-text" aria-hidden="true">
 +          $i18n{webrtcHandlingPolicyLabel}
 +        </div>
 +        <settings-dropdown-menu
@@ -99,7 +102,7 @@ index cf9a23f5e9..d406995559 100644
 +        </settings-dropdown-menu>
 +      </div>
 +      <div class="cr-row">
-+        <div id="dropdownLabel" class="flex cr-padded-text" aria-hidden="true">
++        <div id="referrerLabel" class="flex cr-padded-text" aria-hidden="true">
 +          $i18n{referrerLabel}
 +        </div>
 +        <settings-dropdown-menu
