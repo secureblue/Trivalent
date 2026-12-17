@@ -49,10 +49,7 @@ Some additional preferences are added to `chrome://settings/security`, these pro
 There is also a Website Dark Mode preference added to `chrome://settings/appearance`.
 \
 \
-Additionally, the following flags are available that provide extra hardening but may cause breakage or usability issues:
-
-- `chrome://flags/#show-punycode-domains`
-- `chrome://flags/#clear-cross-origin-referrers`
+Additionally, some flags are made available from `chrome://flags` that provide extra hardening but may cause breakage or usability issues.
 
 Other flags are also provided for compatibility should you experience an issue related to some of the hardening enabled by default. For example, the default pop-up blocker is very strict, it may optionally be disabled `chrome://flags/#strict-popup-blocking` to improve usability.
 
