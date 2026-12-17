@@ -20,10 +20,10 @@ index 19048e96e0..0765a2ab4f 100644
    return html`<!--_html_template_start_-->
 -<settings-subpage page-title="$i18n{securityPageTitle}"
 +<style>
-+  #webrtcLabel {
++  #webrtcDropLabel {
 +    flex: 1;
 +  }
-+  #referrerLabel {
++  #referrerDropLabel {
 +    flex: 1;
 +  }
 +</style>
@@ -92,7 +92,7 @@ index 19048e96e0..0765a2ab4f 100644
 +        sub-label="$i18n{disableExtensionsDesc}">
 +      </settings-toggle-button>
 +      <div class="cr-row">
-+        <div id="webrtcLabel" class="flex cr-padded-text" aria-hidden="true">
++        <div id="webrtcDropLabel" class="flex cr-padded-text" aria-hidden="true">
 +          $i18n{webrtcHandlingPolicyLabel}
 +        </div>
 +        <settings-dropdown-menu
@@ -102,7 +102,7 @@ index 19048e96e0..0765a2ab4f 100644
 +        </settings-dropdown-menu>
 +      </div>
 +      <div class="cr-row">
-+        <div id="referrerLabel" class="flex cr-padded-text" aria-hidden="true">
++        <div id="referrerDropLabel" class="flex cr-padded-text" aria-hidden="true">
 +          $i18n{referrerLabel}
 +        </div>
 +        <settings-dropdown-menu
