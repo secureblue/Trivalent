@@ -21,7 +21,7 @@ It's inspired by PaX MPROTECT restrictions.
  2 files changed, 75 insertions(+)
 
 diff --git a/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc b/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc
-index 0b70b395ff21f..95b6b185ea024 100644
+index 0b70b395ff21f..49c0007628df7 100644
 --- a/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc
 +++ b/sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc
 @@ -15,6 +15,7 @@
@@ -58,7 +58,7 @@ index 0b70b395ff21f..95b6b185ea024 100644
 +            (flags & MAP_ANONYMOUS) == MAP_ANONYMOUS);
 +
 +  return If(AllOf(is_anon_mapping_nx,
-+          (flags & ~(MAP_ANONYMOUS | kAllowedMask)) == 0), Allow())
++          (flags & ~(MAP_ANONYMOUS | MAP_DROPPABLE | kAllowedMask)) == 0), Allow())
 +      .ElseIf(AllOf(is_mapping_w_x, (flags & ~kAllowedMask) == 0), Allow())
 +      .Else(CrashSIGSYS());
 +}
