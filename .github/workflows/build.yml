@@ -134,7 +134,7 @@ jobs:
           dnf install rpm-build mock -y
           SRPM_HASH=$(sha256sum *.rpm)
           echo "SRPM_HASH: ${SRPM_HASH}"
-          mock --resultdir=. -r "fedora-44-x86_64" --rebuild trivalent-*.src.rpm --arch="${ARCH}"
+          mock --resultdir=. -r "fedora-45-x86_64" --rebuild trivalent-*.src.rpm --arch="${ARCH}"
       - name: Surface build log
         if: always()
         run: |
@@ -197,7 +197,7 @@ jobs:
           ARCH: ${{ inputs.arch }}
         run: |
           sudo apt-get install -qqy qemu-system-arm qemu-efi-aarch64
-          limactl start -y --name=default --arch="${ARCH}" --set='.video.display = "vnc"' template:fedora-44
+          limactl start -y --name=default --arch="${ARCH}" --set='.video.display = "vnc"' template:fedora-45
           lima sudo dnf install -y *.rpm cage grim
           lima sudo systemctl stop getty@tty1
           lima sudo systemd-run --uid=runner --unit=kiosk -p PAMName=login -p TTYPath=/dev/tty1 -p StandardInput=tty \
