@@ -112,6 +112,8 @@ jobs:
     container:
       image: "fedora:45@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c"
       options: --privileged
+    outputs:
+      rpm_sha256: ${{ steps.rpm_hash.outputs.rpm_sha256 }}
     steps:
       - name: Enable egress auditing
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
@@ -150,6 +152,11 @@ jobs:
         run: |
           rm trivalent-*.src.rpm
 
+      - name: Store RPM hashes
+        id: rpm_hash
+        run: |
+          echo "rpm_sha256=$(sha256sum *.rpm | base64 -w0)" >> "$GITHUB_OUTPUT"
+
       - name: Save RPM
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -181,6 +188,9 @@ jobs:
         if: ${{ inputs.arch != 'aarch64' }}
         with:
           additional_guestagents: true
+          # renovate: datasource=github-releases depName=lima-vm/lima
+          version: v2.3.1
+
 
       - name: Make sure Trivalent starts
         if: ${{ inputs.arch != 'aarch64' }}
@@ -216,7 +226,7 @@ jobs:
     runs-on: "runs-on=${{ github.run_id }}/runner=x86_64-runner-small"
     container:
       image: "fedora:45@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c"
-    needs: sanitycheck
+    needs: [buildrpm, sanitycheck]
     concurrency:
       group: trivalent-publish
       cancel-in-progress: false
@@ -234,6 +244,12 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: rpm-artifact
+
+      - name: Verify RPM hashes
+        env:
+          RPM_SHA256: ${{ needs.buildrpm.outputs.rpm_sha256 }}
+        run: |
+          [[ "$(sha256sum *.rpm | base64 -w0)" == "${RPM_SHA256}" ]]
 
       - name: Setup
         env:
