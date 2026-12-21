@@ -38,7 +38,7 @@ index 93fcddd4f93c9..00af603d20bed 100644
                                  false);
    registry->RegisterListPref(prefs::kHSTSPolicyBypassList);
 +  registry->RegisterIntegerPref(prefs::kCrossOriginReferrerPolicy,
-+      static_cast<int>(network::mojom::CrossOriginReferrerPolicy::kDefault));
++      static_cast<int>(network::mojom::CrossOriginReferrerPolicy::kReduce));
    registry->RegisterListPref(prefs::kCACertificates);
    registry->RegisterListPref(prefs::kCACertificatesWithConstraints);
    registry->RegisterListPref(prefs::kCADistrustedCertificates);
@@ -420,7 +420,7 @@ index 13555304ffcdc..65a372c6560d3 100644
  
 +  // Configures what referrers are sent cross-origin.
 +  CrossOriginReferrerPolicy cross_origin_referrer_policy =
-+      CrossOriginReferrerPolicy.kDefault;
++      CrossOriginReferrerPolicy.kReduce;
 +
    // If true, requests initiated with referrers that don't match their referrer
    // policy will fail.
@@ -478,7 +478,7 @@ index 0fdf8029f8285..c6b9d9c09a75f 100644
    bool use_custom_colors{true};
    bool enable_referrers{true};
 +  network::mojom::CrossOriginReferrerPolicy cross_origin_referrer_policy {
-+      network::mojom::CrossOriginReferrerPolicy::kDefault
++      network::mojom::CrossOriginReferrerPolicy::kReduce
 +  };
    bool allow_cross_origin_auth_prompt{false};
    bool enable_do_not_track{false};
@@ -517,7 +517,7 @@ index 88f561eac907e..2c3e2299270d1 100644
  
 +  // Configures what referrers are sent cross-origin
 +  network.mojom.CrossOriginReferrerPolicy cross_origin_referrer_policy =
-+      network.mojom.CrossOriginReferrerPolicy.kDefault;
++      network.mojom.CrossOriginReferrerPolicy.kReduce;
 +
    // Set to true to allow third-party sub-content to pop-up HTTP basic auth
    // dialog boxes.
