@@ -191,7 +191,6 @@ jobs:
           # renovate: datasource=github-releases depName=lima-vm/lima
           version: v2.3.1
 
-
       - name: Make sure Trivalent starts
         if: ${{ inputs.arch != 'aarch64' }}
         env:
