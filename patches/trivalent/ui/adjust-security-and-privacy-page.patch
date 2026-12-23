@@ -161,7 +161,7 @@ index d1475324a5..eba019a096 100644
 +    {value: "disable_non_proxied_udp", name: "Disable Non-Proxied UDP"},
 +  ];
 +  protected accessor referrerOptions_: DropdownMenuOptionList = [
-+    {value: 0, name: "Default"},
++    {value: 0, name: "Allowed"},
 +    {value: 1, name: "Limited"},
 +    {value: 2, name: "Disabled"},
 +  ];
