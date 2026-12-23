@@ -44,7 +44,7 @@ includepkgs=trivalent*
 
 ## Post-install
 
-Some additional preferences are added to `chrome://settings/security`, these provide additional security and privacy controls should they be needed. An example of one toggle is the `Network Service Sandbox` (disabled by default), which is known to occasionally [clear cookies on exit](https://secureblue.dev/faq#trivalent-net-sandbox).
+Some additional preferences are added to `chrome://settings/security`, these provide additional security and privacy controls should they be needed. An example of one toggle is the `Network Service Sandbox` (disabled by default), which is known to occasionally clear cookies on exit (see `chrome://trivalent-faq`).
 \
 There is also a Website Dark Mode preference added to `chrome://settings/appearance`.
 \

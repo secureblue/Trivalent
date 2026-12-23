@@ -58,7 +58,7 @@ index c4e4614eb8..8b2bf9aadf 100644
 +      return RestrictMprotectFlags();
 +#if defined(__x86_64__)
 +    case __NR_mmap:
-+      return RestrictMmapFlags(MAP_EXECUTABLE | MAP_32BIT);
++      return RestrictMmapFlags(sysno, MAP_EXECUTABLE | MAP_32BIT);
 +#endif
 +    case __NR_memfd_create:
 +      // TODO(crbug.com/442771181)
