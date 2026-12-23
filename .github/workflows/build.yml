@@ -308,7 +308,16 @@ jobs:
           mv *.rpm secureblue/Packages
           cd secureblue
           createrepo .
-          mergerepo --all --omit-baseurl --noupdateinfo --repo "${PWD}" --repo https://repo.secureblue.dev -o ../merged
+          repo_url="https://repo.secureblue.dev"
+          remote_contents="$(mktemp -d)"
+          release_key_file="$(mktemp)"
+          gpg --export --armor 26B4463ED8F313BC7E3FBDF9D9223AF0F47B3E41 > "${release_key_file}"
+          dnf reposync \
+            --repofrompath="cloned_repo,${repo_url}" --repoid=cloned_repo \
+            --setopt=cloned_repo.repo_gpgcheck=1 \
+            --setopt=cloned_repo.gpgkey="file://${release_key_file}" \
+            --download-metadata --norepopath --destdir="${remote_contents}" --exclude='*' -y
+          mergerepo --all --omit-baseurl --noupdateinfo --repo "${PWD}" --repo "${remote_contents}" -o ../merged
           rm -rf repodata
           mv ../merged/repodata repodata
           gpg --detach-sign --local-user 26B4463ED8F313BC7E3FBDF9D9223AF0F47B3E41 --armor repodata/repomd.xml
