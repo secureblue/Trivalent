@@ -50,9 +50,10 @@ index 5a805846592..64fc32f976e 100644
 +
  #if !BUILDFLAG(IS_ANDROID)
  const FeatureEntry::Choice kIwaKeyDistributionComponentExpCohortChoices[] = {
-     {flags_ui::kGenericExperimentChoiceDisabled, "", ""},
-@@ -5361,6 +5384,91 @@ constexpr char kEnterpriseIsolatedModeInternalName[] =
- 
+     {flags_ui::kGenericExperimentChoiceDisabled, "", 
+@@ -5140,6 +5162,82 @@ constexpr char kEnterpriseIsolatedModeInternalName[] =
+
+
  // When adding a new choice, add it to the end of the list.
  const FeatureEntry kFeatureEntries[] = {
 +    {"middle-click-autoscroll", "Autoscroll with Middleclick",
@@ -92,15 +93,6 @@ index 5a805846592..64fc32f976e 100644
 +     "Toggle JavaScript for rendered PDFs (this also controls XFA Forms). "
 +     "Disabled by default. This feature is provided by Trivalent.",
 +     kOsAll, FEATURE_VALUE_TYPE(chrome_pdf::features::kPdfJavaScript)},
-+    {"clear-cross-origin-referrers", "Clear cross-origin referrers",
-+     "Clears referrers when navigating across origins. Disabled by default. "
-+     "This feature is provided by Trivalent.", kOsAll,
-+     FEATURE_VALUE_TYPE(net::features::kDisableCrossOriginReferrers)},
-+    {"cross-origin-trim-referrer", "Cross-origin referrer trimming",
-+     "Trims the referrer to just the origin on cross origin navigation. "
-+     "Enabled by default. This feature is exposed by Trivalent.",
-+     kOsAll,
-+     FEATURE_VALUE_TYPE(net::features::kCapReferrerToOriginOnCrossOrigin)},
 +    {"strict-popup-blocking", "Strict Popup Blocking",
 +     "Controls the strictness of the popup blocker. This switch is provided "
 +     "by Trivalent.", kOsAll,
