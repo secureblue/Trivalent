@@ -12,7 +12,7 @@
 
 Name:           %{chromium_name}-selinux
 Epoch:          1
-Version:        1.0.5
+Version:        1.0.6
 Release:        1
 Summary:        SELinux policies for %{chromium_name_branding}
 License:        Apache-2.0 OR MIT
@@ -67,6 +67,9 @@ fi
 %ghost %verify(not md5 size mode mtime) %{_selinux_store_path}/%{selinuxtype}/active/modules/200/%{modulename}
 
 %changelog
+* Wed Dec 23 2026 secureblue <noreply@secureblue.dev> - 1:1.0.6-1
+- Remove some old and unnecessary rules
+
 * Tue Dec 1 2026 secureblue <noreply@secureblue.dev> - 1:1.0.5-1
 - add trivalent_rw_serial_dev tunable
 
