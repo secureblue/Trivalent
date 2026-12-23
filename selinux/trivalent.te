@@ -384,8 +384,6 @@ kernel_list_proc(trivalent_script_domain)
 kernel_read_proc_files(trivalent_script_domain)
 kernel_getattr_proc_files(trivalent_script_domain)
 kernel_getattr_proc(trivalent_script_domain)
-seutil_exec_setfiles(trivalent_script_domain)
-seutil_manage_file_contexts(trivalent_script_domain)
 userdom_use_inherited_user_terminals(trivalent_script_domain)
 fs_all_mount_fs_perms_xattr_fs(trivalent_script_domain)
 
