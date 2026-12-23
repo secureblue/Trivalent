@@ -51,7 +51,7 @@ index 5a805846592..64fc32f976e 100644
  #if !BUILDFLAG(IS_ANDROID)
  const FeatureEntry::Choice kIwaKeyDistributionComponentExpCohortChoices[] = {
      {flags_ui::kGenericExperimentChoiceDisabled, "", 
-@@ -5140,6 +5162,82 @@ constexpr char kEnterpriseIsolatedModeInternalName[] =
+@@ -5140,6 +5162,83 @@ constexpr char kEnterpriseIsolatedModeInternalName[] =
 
 
  // When adding a new choice, add it to the end of the list.
