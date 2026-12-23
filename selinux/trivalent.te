@@ -99,8 +99,6 @@ allow trivalent_domain self:process { execmem getcap getsched setcap setrlimit s
 tunable_policy(`deny_ptrace',`',`
 	allow trivalent_domain self:process ptrace;
 ')
-allow trivalent_domain self:dir manage_dir_perms;
-allow trivalent_domain self:lnk_file manage_lnk_file_perms;
 allow trivalent_domain self:fifo_file { manage_fifo_file_perms relabelfrom relabelto };
 allow trivalent_domain self:sem create_sem_perms;
 allow trivalent_domain self:user_namespace create;
@@ -337,8 +335,6 @@ optional_policy(`
 
 allow trivalent_script_domain trivalent_domain:dir { getattr search };
 allow trivalent_script_domain trivalent_domain:file { open read };
-allow trivalent_script_domain self:dir { add_entry_dir_perms };
-allow trivalent_script_domain self:file { create };
 allow trivalent_script_domain self:user_namespace create;
 allow trivalent_script_domain self:cap_userns { sys_ptrace sys_admin setpcap };
 allow trivalent_script_domain self:process { setcap setsched };
