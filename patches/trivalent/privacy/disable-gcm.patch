@@ -10,29 +10,6 @@ Unless required by applicable law or agreed to in writing, software distributed 
 distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and limitations under the License.
 ---
-diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
-index 5a805846592..67941881676 100644
---- a/chrome/browser/about_flags.cc
-+++ b/chrome/browser/about_flags.cc
-@@ -124,6 +124,7 @@
- #include "components/feature_engagement/public/feature_constants.h"
- #include "components/feature_engagement/public/feature_list.h"
- #include "components/feed/feed_feature_list.h"
-+#include "components/gcm_driver/features.h"
- #include "components/heavy_ad_intervention/heavy_ad_features.h"
- #include "components/history/core/browser/features.h"
- #include "components/history_clusters/core/config.h"
-@@ -5365,6 +5366,10 @@ const FeatureEntry kFeatureEntries[] = {
- // //tools/flags/generate_unexpire_flags.py.
- #include "build/chromeos_buildflags.h"
- #include "chrome/browser/unexpire_flags_gen.inc"
-+    {"google-cloud-messaging", "Google Cloud Messaging",
-+     "Enables web push notifications, which are delivered through Google. "
-+     "Disabled by default. This feature is provided by Trivalent.",
-+     kOsLinux, FEATURE_VALUE_TYPE(gcm::features::kGoogleCloudMessaging)},
-     {switches::kEnableBenchmarking, flag_descriptions::kEnableBenchmarkingName,
-      flag_descriptions::kEnableBenchmarkingDescription, kOsAll,
-      MULTI_VALUE_TYPE(kEnableBenchmarkingChoices)},
 diff --git a/components/gcm_driver/features.cc b/components/gcm_driver/features.cc
 index 91dfe7dcd71..25058a39136 100644
 --- a/components/gcm_driver/features.cc
