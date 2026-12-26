@@ -1,4 +1,4 @@
-policy_module(trivalent, 1.0.4)
+policy_module(trivalent, 1.0.6)
 
 # SPDX-FileCopyrightText: Copyright 2025-2026 The Secureblue Authors
 #
@@ -99,8 +99,6 @@ allow trivalent_domain self:process { execmem getcap getsched setcap setrlimit s
 tunable_policy(`deny_ptrace',`',`
 	allow trivalent_domain self:process ptrace;
 ')
-allow trivalent_domain self:dir manage_dir_perms;
-allow trivalent_domain self:lnk_file manage_lnk_file_perms;
 allow trivalent_domain self:fifo_file { manage_fifo_file_perms relabelfrom relabelto };
 allow trivalent_domain self:sem create_sem_perms;
 allow trivalent_domain self:user_namespace create;
@@ -234,7 +232,6 @@ fs_getattr_tmpfs(trivalent_domain)
 fs_manage_tmpfs_files(trivalent_domain)
 fs_map_tmpfs_files(trivalent_domain)
 fs_search_cgroup_dirs(trivalent_domain)
-fs_associate_proc(trivalent_domain)
 fs_unmount_tmpfs(trivalent_domain)
 fs_mount_tmpfs(trivalent_domain)
 fs_remount_tmpfs(trivalent_domain)
@@ -337,8 +334,6 @@ optional_policy(`
 
 allow trivalent_script_domain trivalent_domain:dir { getattr search };
 allow trivalent_script_domain trivalent_domain:file { open read };
-allow trivalent_script_domain self:dir { add_entry_dir_perms };
-allow trivalent_script_domain self:file { create };
 allow trivalent_script_domain self:user_namespace create;
 allow trivalent_script_domain self:cap_userns { sys_ptrace sys_admin setpcap };
 allow trivalent_script_domain self:process { setcap setsched };
@@ -389,8 +384,6 @@ kernel_list_proc(trivalent_script_domain)
 kernel_read_proc_files(trivalent_script_domain)
 kernel_getattr_proc_files(trivalent_script_domain)
 kernel_getattr_proc(trivalent_script_domain)
-seutil_exec_setfiles(trivalent_script_domain)
-seutil_manage_file_contexts(trivalent_script_domain)
 userdom_use_inherited_user_terminals(trivalent_script_domain)
 fs_all_mount_fs_perms_xattr_fs(trivalent_script_domain)
 
