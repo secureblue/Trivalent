@@ -66,7 +66,7 @@ jobs:
             "${DISCORD_WEBHOOK}"
 
       - name: Enable egress auditing
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
@@ -115,7 +115,7 @@ jobs:
       rpm_sha256: ${{ steps.rpm_hash.outputs.rpm_sha256 }}
     steps:
       - name: Enable egress auditing
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
@@ -173,7 +173,7 @@ jobs:
       contents: read
     steps:
       - name: Enable egress auditing
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
@@ -188,7 +188,7 @@ jobs:
         with:
           additional_guestagents: true
           # renovate: datasource=github-releases depName=lima-vm/lima
-          version: v2.3.1
+          version: v2.3.2
 
       - name: Make sure Trivalent starts
         if: ${{ inputs.arch != 'aarch64' }}
@@ -234,7 +234,7 @@ jobs:
       version: ${{ steps.sign.outputs.version }}
     steps:
       - name: Enable egress auditing
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
@@ -368,7 +368,7 @@ jobs:
     with:
       build-from-source: false
       # renovate: datasource=github-releases depName=slsa-framework/attester
-      version: v0.1.1
+      version: v0.1.4
       watch-jobs: pushrpm
       collect-artifacts: false
       base64-subjects: ${{ needs.pushrpm.outputs.hashes }}
@@ -383,7 +383,7 @@ jobs:
       contents: write # to write to releases
     steps:
       - name: Enable egress auditing
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
