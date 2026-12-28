@@ -368,7 +368,7 @@ jobs:
     with:
       build-from-source: false
       # renovate: datasource=github-releases depName=slsa-framework/attester
-      version: v0.1.1
+      version: v0.1.4
       watch-jobs: pushrpm
       collect-artifacts: false
       base64-subjects: ${{ needs.pushrpm.outputs.hashes }}
